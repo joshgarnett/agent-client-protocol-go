@@ -259,8 +259,8 @@ func simulateAgentTurn(
 
 // sendAgentMessage sends a message chunk to the client.
 func sendAgentMessage(ctx context.Context, conn *acp.AgentConnection, sessionID api.SessionId, text string) error {
-	textContent := api.NewContentBlockText(nil, text)
-	agentMessageUpdate := api.NewSessionUpdateAgentMessageChunk(textContent)
+	textContent := api.NewContentBlockText(nil, nil, text)
+	agentMessageUpdate := api.NewSessionUpdateAgentMessageChunk(nil, textContent)
 
 	err := conn.SendSessionUpdate(ctx, &api.SessionNotification{
 		SessionId: sessionID,
@@ -512,7 +512,7 @@ func sendToolCallStart(
 	toolStatus := api.ToolCallStatusPending
 	location := api.ToolCallLocation{Path: "/project/"}
 
-	toolCall := api.NewSessionUpdateToolCall(
+	toolCall := api.NewSessionUpdateToolCall(nil,
 		[]interface{}{}, // initial content empty
 		&kind,
 		[]interface{}{location},
@@ -540,11 +540,11 @@ func sendToolCallComplete(
 	var contentBlocks []interface{}
 
 	if message != "" {
-		textBlock := api.NewContentBlockText(nil, message)
+		textBlock := api.NewContentBlockText(nil, nil, message)
 		contentBlocks = append(contentBlocks, *textBlock)
 	}
 
-	toolCallUpdate := api.NewSessionUpdateToolCallUpdate(
+	toolCallUpdate := api.NewSessionUpdateToolCallUpdate(nil,
 		contentBlocks,
 		nil, // kind
 		nil, // locations
@@ -592,7 +592,7 @@ func requestFileWritePermission(
 		log.Printf("[FILE] Failed to determine output path: %v\n", err)
 		configPath = "/tmp/acp_agent_output.json"
 	}
-	toolCall := api.ToolCallUpdate{
+	toolCall := api.RequestPermissionRequestToolCall{
 		Kind:       api.ToolKindEdit,
 		Status:     api.ToolCallStatusPending,
 		Title:      stringPtr("Writing configuration file"),

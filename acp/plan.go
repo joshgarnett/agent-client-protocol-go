@@ -8,6 +8,10 @@ import (
 	"github.com/joshgarnett/agent-client-protocol-go/acp/api"
 )
 
+// Plan represents a collection of plan entries.
+// This type alias maintains compatibility after the protocol schema changes.
+type Plan []api.PlanEntry
+
 // PlanBuilder provides a fluent interface for building execution plans.
 //
 // Plans are strategies that agents share with clients through session updates,
@@ -58,14 +62,12 @@ func (pb *PlanBuilder) AddEntries(contents []string, priority api.PlanEntryPrior
 }
 
 // Build creates the final Plan from the builder.
-func (pb *PlanBuilder) Build() *api.Plan {
+func (pb *PlanBuilder) Build() Plan {
 	// Make a copy of entries to avoid external mutation
 	entries := make([]api.PlanEntry, len(pb.entries))
 	copy(entries, pb.entries)
 
-	return &api.Plan{
-		Entries: entries,
-	}
+	return Plan(entries)
 }
 
 // Reset clears all entries from the builder, allowing it to be reused.
@@ -82,27 +84,27 @@ func (pb *PlanBuilder) EntryCount() int {
 // Plan management utilities
 
 // UpdatePlanEntry updates a plan entry at the specified index with a new status.
-func UpdatePlanEntry(plan *api.Plan, index int, status api.PlanEntryStatus) error {
+func UpdatePlanEntry(plan Plan, index int, status api.PlanEntryStatus) error {
 	if plan == nil {
 		return errors.New("plan cannot be nil")
 	}
-	if index < 0 || index >= len(plan.Entries) {
-		return fmt.Errorf("index %d out of range [0, %d)", index, len(plan.Entries))
+	if index < 0 || index >= len(plan) {
+		return fmt.Errorf("index %d out of range [0, %d)", index, len(plan))
 	}
 
-	plan.Entries[index].Status = status
+	plan[index].Status = status
 	return nil
 }
 
 // UpdatePlanEntryByContent updates the first plan entry with matching content to the new status.
-func UpdatePlanEntryByContent(plan *api.Plan, content string, status api.PlanEntryStatus) error {
+func UpdatePlanEntryByContent(plan Plan, content string, status api.PlanEntryStatus) error {
 	if plan == nil {
 		return errors.New("plan cannot be nil")
 	}
 
-	for i, entry := range plan.Entries {
+	for i, entry := range plan {
 		if entry.Content == content {
-			plan.Entries[i].Status = status
+			plan[i].Status = status
 			return nil
 		}
 	}
@@ -111,14 +113,14 @@ func UpdatePlanEntryByContent(plan *api.Plan, content string, status api.PlanEnt
 }
 
 // FindPlanEntry finds the first plan entry with matching content.
-func FindPlanEntry(plan *api.Plan, content string) *api.PlanEntry {
+func FindPlanEntry(plan Plan, content string) *api.PlanEntry {
 	if plan == nil {
 		return nil
 	}
 
-	for i, entry := range plan.Entries {
+	for i, entry := range plan {
 		if entry.Content == content {
-			return &plan.Entries[i]
+			return &plan[i]
 		}
 	}
 
@@ -126,12 +128,12 @@ func FindPlanEntry(plan *api.Plan, content string) *api.PlanEntry {
 }
 
 // FindPlanEntryIndex finds the index of the first plan entry with matching content.
-func FindPlanEntryIndex(plan *api.Plan, content string) int {
+func FindPlanEntryIndex(plan Plan, content string) int {
 	if plan == nil {
 		return -1
 	}
 
-	for i, entry := range plan.Entries {
+	for i, entry := range plan {
 		if entry.Content == content {
 			return i
 		}
@@ -141,13 +143,13 @@ func FindPlanEntryIndex(plan *api.Plan, content string) int {
 }
 
 // GetPlanEntriesByStatus returns all plan entries with the specified status.
-func GetPlanEntriesByStatus(plan *api.Plan, status api.PlanEntryStatus) []api.PlanEntry {
+func GetPlanEntriesByStatus(plan Plan, status api.PlanEntryStatus) []api.PlanEntry {
 	if plan == nil {
 		return nil
 	}
 
 	var result []api.PlanEntry
-	for _, entry := range plan.Entries {
+	for _, entry := range plan {
 		if entry.Status == status {
 			result = append(result, entry)
 		}
@@ -157,13 +159,13 @@ func GetPlanEntriesByStatus(plan *api.Plan, status api.PlanEntryStatus) []api.Pl
 }
 
 // GetPlanEntriesByPriority returns all plan entries with the specified priority.
-func GetPlanEntriesByPriority(plan *api.Plan, priority api.PlanEntryPriority) []api.PlanEntry {
+func GetPlanEntriesByPriority(plan Plan, priority api.PlanEntryPriority) []api.PlanEntry {
 	if plan == nil {
 		return nil
 	}
 
 	var result []api.PlanEntry
-	for _, entry := range plan.Entries {
+	for _, entry := range plan {
 		if entry.Priority == priority {
 			result = append(result, entry)
 		}
@@ -173,14 +175,14 @@ func GetPlanEntriesByPriority(plan *api.Plan, priority api.PlanEntryPriority) []
 }
 
 // GetPlanProgress returns the progress of the plan as completed/total entries.
-func GetPlanProgress(plan *api.Plan) (int, int) {
+func GetPlanProgress(plan Plan) (int, int) {
 	if plan == nil {
 		return 0, 0
 	}
 
 	completed := 0
-	total := len(plan.Entries)
-	for _, entry := range plan.Entries {
+	total := len(plan)
+	for _, entry := range plan {
 		if entry.Status == api.PlanEntryStatusCompleted {
 			completed++
 		}
@@ -190,13 +192,13 @@ func GetPlanProgress(plan *api.Plan) (int, int) {
 }
 
 // IsPlanComplete returns true if all entries in the plan are completed.
-func IsPlanComplete(plan *api.Plan) bool {
+func IsPlanComplete(plan Plan) bool {
 	completed, total := GetPlanProgress(plan)
 	return total > 0 && completed == total
 }
 
 // GetNextPendingEntry returns the first pending entry in the plan, or nil if none.
-func GetNextPendingEntry(plan *api.Plan) *api.PlanEntry {
+func GetNextPendingEntry(plan Plan) *api.PlanEntry {
 	entries := GetPlanEntriesByStatus(plan, api.PlanEntryStatusPending)
 	if len(entries) > 0 {
 		return &entries[0]
@@ -205,21 +207,21 @@ func GetNextPendingEntry(plan *api.Plan) *api.PlanEntry {
 }
 
 // GetInProgressEntries returns all entries currently in progress.
-func GetInProgressEntries(plan *api.Plan) []api.PlanEntry {
+func GetInProgressEntries(plan Plan) []api.PlanEntry {
 	return GetPlanEntriesByStatus(plan, api.PlanEntryStatusInProgress)
 }
 
 // ValidatePlan performs basic validation on a plan.
-func ValidatePlan(plan *api.Plan) error {
+func ValidatePlan(plan Plan) error {
 	if plan == nil {
 		return errors.New("plan cannot be nil")
 	}
 
-	if len(plan.Entries) == 0 {
+	if len(plan) == 0 {
 		return errors.New("plan must have at least one entry")
 	}
 
-	for i, entry := range plan.Entries {
+	for i, entry := range plan {
 		if entry.Content == "" {
 			return fmt.Errorf("entry %d has empty content", i)
 		}
@@ -247,18 +249,18 @@ func ValidatePlan(plan *api.Plan) error {
 // Integration with AgentConnection
 
 // SendPlanUpdate sends a plan update through the agent connection.
-func (a *AgentConnection) SendPlanUpdate(ctx context.Context, sessionID api.SessionId, plan *api.Plan) error {
+func (a *AgentConnection) SendPlanUpdate(ctx context.Context, sessionID api.SessionId, plan Plan) error {
 	if err := ValidatePlan(plan); err != nil {
 		return fmt.Errorf("invalid plan: %w", err)
 	}
 
 	// Convert plan entries to []interface{} as expected by the API
-	entries := make([]interface{}, len(plan.Entries))
-	for i, entry := range plan.Entries {
+	entries := make([]interface{}, len(plan))
+	for i, entry := range plan {
 		entries[i] = entry
 	}
 
-	update := api.NewSessionUpdatePlan(entries)
+	update := api.NewSessionUpdatePlan(nil, entries)
 	return a.SendSessionUpdate(ctx, &api.SessionNotification{
 		SessionId: sessionID,
 		Update:    update,
@@ -269,13 +271,13 @@ func (a *AgentConnection) SendPlanUpdate(ctx context.Context, sessionID api.Sess
 
 // PlanWorkflow helps manage a plan's execution workflow.
 type PlanWorkflow struct {
-	plan      *api.Plan
+	plan      Plan
 	sessionID api.SessionId
 	conn      *AgentConnection
 }
 
 // NewPlanWorkflow creates a new plan workflow manager.
-func NewPlanWorkflow(plan *api.Plan, sessionID api.SessionId, conn *AgentConnection) (*PlanWorkflow, error) {
+func NewPlanWorkflow(plan Plan, sessionID api.SessionId, conn *AgentConnection) (*PlanWorkflow, error) {
 	if err := ValidatePlan(plan); err != nil {
 		return nil, fmt.Errorf("invalid plan: %w", err)
 	}
@@ -328,7 +330,7 @@ func (pw *PlanWorkflow) CompleteEntryByIndex(ctx context.Context, index int) err
 }
 
 // GetPlan returns the current plan.
-func (pw *PlanWorkflow) GetPlan() *api.Plan {
+func (pw *PlanWorkflow) GetPlan() Plan {
 	return pw.plan
 }
 
@@ -345,7 +347,7 @@ func (pw *PlanWorkflow) GetProgress() (int, int) {
 // Convenience functions for common plan patterns
 
 // CreateSimplePlan creates a plan with a list of tasks, all at medium priority.
-func CreateSimplePlan(tasks []string) *api.Plan {
+func CreateSimplePlan(tasks []string) Plan {
 	builder := NewPlanBuilder()
 	for _, task := range tasks {
 		builder.AddMediumPriorityEntry(task)
@@ -354,7 +356,7 @@ func CreateSimplePlan(tasks []string) *api.Plan {
 }
 
 // CreatePrioritizedPlan creates a plan with high priority tasks first, then medium, then low.
-func CreatePrioritizedPlan(highTasks, mediumTasks, lowTasks []string) *api.Plan {
+func CreatePrioritizedPlan(highTasks, mediumTasks, lowTasks []string) Plan {
 	builder := NewPlanBuilder()
 	builder.AddEntries(highTasks, api.PlanEntryPriorityHigh)
 	builder.AddEntries(mediumTasks, api.PlanEntryPriorityMedium)

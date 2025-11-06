@@ -36,6 +36,10 @@ func handleSessionUpdate(_ context.Context, params *api.SessionNotification) err
 // handleTypedSessionUpdate formats and displays session updates.
 func handleTypedSessionUpdate(update *api.SessionUpdate) {
 	switch update.Type {
+	case api.SessionUpdateTypeAvailableCommandsUpdate:
+		// Handle available commands update
+	case api.SessionUpdateTypeCurrentModeUpdate:
+		// Handle current mode update
 	case api.SessionUpdateTypeAgentMessageChunk:
 		handleAgentMessageChunk(update.GetAgentMessageChunk())
 	case api.SessionUpdateTypeAgentThoughtChunk:

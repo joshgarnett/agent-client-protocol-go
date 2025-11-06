@@ -84,10 +84,11 @@ func (th *TerminalHandle) Kill(ctx context.Context) error {
 		return errors.New("terminal handle has been released")
 	}
 
-	return th.conn.TerminalKill(ctx, &api.KillTerminalRequest{
+	_, err := th.conn.TerminalKill(ctx, &api.KillTerminalCommandRequest{
 		SessionId:  th.sessionID,
 		TerminalId: th.ID,
 	})
+	return err
 }
 
 // Close provides the standard Go Close pattern for resource cleanup.

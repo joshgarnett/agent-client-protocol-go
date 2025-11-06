@@ -19,10 +19,10 @@ func TestPlanBuilder(t *testing.T) {
 
 		plan := builder.Build()
 
-		assert.Len(t, plan.Entries, 3)
-		assert.Equal(t, "Task 1", plan.Entries[0].Content)
-		assert.Equal(t, api.PlanEntryPriorityHigh, plan.Entries[0].Priority)
-		assert.Equal(t, api.PlanEntryStatusPending, plan.Entries[0].Status)
+		assert.Len(t, plan, 3)
+		assert.Equal(t, "Task 1", plan[0].Content)
+		assert.Equal(t, api.PlanEntryPriorityHigh, plan[0].Priority)
+		assert.Equal(t, api.PlanEntryStatusPending, plan[0].Status)
 	})
 
 	t.Run("Add Priority Entries", func(t *testing.T) {
@@ -34,10 +34,10 @@ func TestPlanBuilder(t *testing.T) {
 
 		plan := builder.Build()
 
-		assert.Len(t, plan.Entries, 3)
-		assert.Equal(t, api.PlanEntryPriorityHigh, plan.Entries[0].Priority)
-		assert.Equal(t, api.PlanEntryPriorityMedium, plan.Entries[1].Priority)
-		assert.Equal(t, api.PlanEntryPriorityLow, plan.Entries[2].Priority)
+		assert.Len(t, plan, 3)
+		assert.Equal(t, api.PlanEntryPriorityHigh, plan[0].Priority)
+		assert.Equal(t, api.PlanEntryPriorityMedium, plan[1].Priority)
+		assert.Equal(t, api.PlanEntryPriorityLow, plan[2].Priority)
 	})
 
 	t.Run("Add Multiple Entries", func(t *testing.T) {
@@ -47,10 +47,10 @@ func TestPlanBuilder(t *testing.T) {
 
 		plan := builder.Build()
 
-		assert.Len(t, plan.Entries, 3)
+		assert.Len(t, plan, 3)
 		for i, task := range tasks {
-			assert.Equal(t, task, plan.Entries[i].Content)
-			assert.Equal(t, api.PlanEntryPriorityMedium, plan.Entries[i].Priority)
+			assert.Equal(t, task, plan[i].Content)
+			assert.Equal(t, api.PlanEntryPriorityMedium, plan[i].Priority)
 		}
 	})
 
@@ -66,8 +66,8 @@ func TestPlanBuilder(t *testing.T) {
 		// Can reuse after reset
 		builder.AddEntry("Task 2", api.PlanEntryPriorityLow)
 		plan := builder.Build()
-		assert.Len(t, plan.Entries, 1)
-		assert.Equal(t, "Task 2", plan.Entries[0].Content)
+		assert.Len(t, plan, 1)
+		assert.Equal(t, "Task 2", plan[0].Content)
 	})
 
 	t.Run("EntryCount", func(t *testing.T) {
@@ -84,8 +84,7 @@ func TestPlanBuilder(t *testing.T) {
 
 func TestPlanManagement(t *testing.T) {
 	t.Run("UpdatePlanEntry", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Priority: api.PlanEntryPriorityHigh, Status: api.PlanEntryStatusPending},
 				{Content: "Task 2", Priority: api.PlanEntryPriorityMedium, Status: api.PlanEntryStatusPending},
 			},
@@ -93,16 +92,15 @@ func TestPlanManagement(t *testing.T) {
 
 		err := UpdatePlanEntry(plan, 0, api.PlanEntryStatusInProgress)
 		require.NoError(t, err)
-		assert.Equal(t, api.PlanEntryStatusInProgress, plan.Entries[0].Status)
+		assert.Equal(t, api.PlanEntryStatusInProgress, plan[0].Status)
 
 		err = UpdatePlanEntry(plan, 1, api.PlanEntryStatusCompleted)
 		require.NoError(t, err)
-		assert.Equal(t, api.PlanEntryStatusCompleted, plan.Entries[1].Status)
+		assert.Equal(t, api.PlanEntryStatusCompleted, plan[1].Status)
 	})
 
 	t.Run("UpdatePlanEntry Errors", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Priority: api.PlanEntryPriorityHigh, Status: api.PlanEntryStatusPending},
 			},
 		}
@@ -120,8 +118,7 @@ func TestPlanManagement(t *testing.T) {
 	})
 
 	t.Run("UpdatePlanEntryByContent", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Priority: api.PlanEntryPriorityHigh, Status: api.PlanEntryStatusPending},
 				{Content: "Task 2", Priority: api.PlanEntryPriorityMedium, Status: api.PlanEntryStatusPending},
 			},
@@ -129,7 +126,7 @@ func TestPlanManagement(t *testing.T) {
 
 		err := UpdatePlanEntryByContent(plan, "Task 1", api.PlanEntryStatusInProgress)
 		require.NoError(t, err)
-		assert.Equal(t, api.PlanEntryStatusInProgress, plan.Entries[0].Status)
+		assert.Equal(t, api.PlanEntryStatusInProgress, plan[0].Status)
 
 		// Not found
 		err = UpdatePlanEntryByContent(plan, "Task 3", api.PlanEntryStatusCompleted)
@@ -138,8 +135,7 @@ func TestPlanManagement(t *testing.T) {
 	})
 
 	t.Run("FindPlanEntry", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Priority: api.PlanEntryPriorityHigh, Status: api.PlanEntryStatusPending},
 				{Content: "Task 2", Priority: api.PlanEntryPriorityMedium, Status: api.PlanEntryStatusInProgress},
 			},
@@ -158,8 +154,7 @@ func TestPlanManagement(t *testing.T) {
 	})
 
 	t.Run("FindPlanEntryIndex", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Priority: api.PlanEntryPriorityHigh},
 				{Content: "Task 2", Priority: api.PlanEntryPriorityMedium},
 			},
@@ -181,8 +176,7 @@ func TestPlanManagement(t *testing.T) {
 
 func TestPlanQueries(t *testing.T) {
 	t.Run("GetPlanEntriesByStatus", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Status: api.PlanEntryStatusPending},
 				{Content: "Task 2", Status: api.PlanEntryStatusInProgress},
 				{Content: "Task 3", Status: api.PlanEntryStatusCompleted},
@@ -208,8 +202,7 @@ func TestPlanQueries(t *testing.T) {
 	})
 
 	t.Run("GetPlanEntriesByPriority", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Priority: api.PlanEntryPriorityHigh},
 				{Content: "Task 2", Priority: api.PlanEntryPriorityMedium},
 				{Content: "Task 3", Priority: api.PlanEntryPriorityHigh},
@@ -231,8 +224,7 @@ func TestPlanQueries(t *testing.T) {
 	})
 
 	t.Run("GetPlanProgress", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Status: api.PlanEntryStatusCompleted},
 				{Content: "Task 2", Status: api.PlanEntryStatusInProgress},
 				{Content: "Task 3", Status: api.PlanEntryStatusCompleted},
@@ -250,8 +242,7 @@ func TestPlanQueries(t *testing.T) {
 	})
 
 	t.Run("IsPlanComplete", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Status: api.PlanEntryStatusCompleted},
 				{Content: "Task 2", Status: api.PlanEntryStatusCompleted},
 			},
@@ -259,16 +250,15 @@ func TestPlanQueries(t *testing.T) {
 
 		assert.True(t, IsPlanComplete(plan))
 
-		plan.Entries[1].Status = api.PlanEntryStatusPending
+		plan[1].Status = api.PlanEntryStatusPending
 		assert.False(t, IsPlanComplete(plan))
 
 		assert.False(t, IsPlanComplete(nil))
-		assert.False(t, IsPlanComplete(&api.Plan{}))
+		assert.False(t, IsPlanComplete(plan := Plan{}))
 	})
 
 	t.Run("GetNextPendingEntry", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Status: api.PlanEntryStatusCompleted},
 				{Content: "Task 2", Status: api.PlanEntryStatusPending},
 				{Content: "Task 3", Status: api.PlanEntryStatusPending},
@@ -280,15 +270,14 @@ func TestPlanQueries(t *testing.T) {
 		assert.Equal(t, "Task 2", next.Content)
 
 		// All completed
-		plan.Entries[1].Status = api.PlanEntryStatusCompleted
-		plan.Entries[2].Status = api.PlanEntryStatusCompleted
+		plan[1].Status = api.PlanEntryStatusCompleted
+		plan[2].Status = api.PlanEntryStatusCompleted
 		next = GetNextPendingEntry(plan)
 		assert.Nil(t, next)
 	})
 
 	t.Run("GetInProgressEntries", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{Content: "Task 1", Status: api.PlanEntryStatusInProgress},
 				{Content: "Task 2", Status: api.PlanEntryStatusPending},
 				{Content: "Task 3", Status: api.PlanEntryStatusInProgress},
@@ -304,8 +293,7 @@ func TestPlanQueries(t *testing.T) {
 
 func TestValidatePlan(t *testing.T) {
 	t.Run("Valid Plan", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{
 					Content:  "Task 1",
 					Priority: api.PlanEntryPriorityHigh,
@@ -325,15 +313,14 @@ func TestValidatePlan(t *testing.T) {
 	})
 
 	t.Run("Empty Plan", func(t *testing.T) {
-		plan := &api.Plan{}
+		plan := plan := Plan{}
 		err := ValidatePlan(plan)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "at least one entry")
 	})
 
 	t.Run("Empty Content", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{
 					Content:  "",
 					Priority: api.PlanEntryPriorityHigh,
@@ -348,8 +335,7 @@ func TestValidatePlan(t *testing.T) {
 	})
 
 	t.Run("Invalid Priority", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{
 					Content:  "Task 1",
 					Priority: api.PlanEntryPriority("invalid"),
@@ -364,8 +350,7 @@ func TestValidatePlan(t *testing.T) {
 	})
 
 	t.Run("Invalid Status", func(t *testing.T) {
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{
 					Content:  "Task 1",
 					Priority: api.PlanEntryPriorityHigh,
@@ -387,8 +372,8 @@ func TestPlanWorkflow(t *testing.T) {
 
 		// Create workflow (would need mock connection in real test)
 		// For now, just test the plan creation
-		assert.Len(t, plan.Entries, 3)
-		for _, entry := range plan.Entries {
+		assert.Len(t, plan, 3)
+		for _, entry := range plan {
 			assert.Equal(t, api.PlanEntryPriorityMedium, entry.Priority)
 			assert.Equal(t, api.PlanEntryStatusPending, entry.Status)
 		}
@@ -401,19 +386,19 @@ func TestPlanWorkflow(t *testing.T) {
 
 		plan := CreatePrioritizedPlan(high, medium, low)
 
-		assert.Len(t, plan.Entries, 6)
+		assert.Len(t, plan, 6)
 
 		// Check high priority tasks
-		assert.Equal(t, api.PlanEntryPriorityHigh, plan.Entries[0].Priority)
-		assert.Equal(t, api.PlanEntryPriorityHigh, plan.Entries[1].Priority)
+		assert.Equal(t, api.PlanEntryPriorityHigh, plan[0].Priority)
+		assert.Equal(t, api.PlanEntryPriorityHigh, plan[1].Priority)
 
 		// Check medium priority tasks
-		assert.Equal(t, api.PlanEntryPriorityMedium, plan.Entries[2].Priority)
-		assert.Equal(t, api.PlanEntryPriorityMedium, plan.Entries[3].Priority)
-		assert.Equal(t, api.PlanEntryPriorityMedium, plan.Entries[4].Priority)
+		assert.Equal(t, api.PlanEntryPriorityMedium, plan[2].Priority)
+		assert.Equal(t, api.PlanEntryPriorityMedium, plan[3].Priority)
+		assert.Equal(t, api.PlanEntryPriorityMedium, plan[4].Priority)
 
 		// Check low priority task
-		assert.Equal(t, api.PlanEntryPriorityLow, plan.Entries[5].Priority)
+		assert.Equal(t, api.PlanEntryPriorityLow, plan[5].Priority)
 	})
 }
 
@@ -431,8 +416,7 @@ func TestSendPlanUpdate(t *testing.T) {
 	t.Run("Valid Plan Update", func(t *testing.T) {
 		// This would need a proper mock of AgentConnection
 		// For now, we test the validation part
-		plan := &api.Plan{
-			Entries: []api.PlanEntry{
+		plan := plan := Plan{
 				{
 					Content:  "Task 1",
 					Priority: api.PlanEntryPriorityHigh,

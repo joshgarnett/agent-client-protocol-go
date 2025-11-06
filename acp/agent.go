@@ -99,6 +99,32 @@ func (a *AgentConnection) SessionCancel(ctx context.Context, params *api.CancelN
 	return a.core.Notify(ctx, api.MethodSessionCancel, params)
 }
 
+// SessionSetMode sends a session/set_mode request to the client.
+func (a *AgentConnection) SessionSetMode(
+	ctx context.Context,
+	params *api.SetSessionModeRequest,
+) (*api.SetSessionModeResponse, error) {
+	var result api.SetSessionModeResponse
+	err := a.core.Call(ctx, api.MethodSessionSetMode, params, &result)
+	if err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+// SessionSetModel sends a session/set_model request to the client.
+func (a *AgentConnection) SessionSetModel(
+	ctx context.Context,
+	params *api.SetSessionModelRequest,
+) (*api.SetSessionModelResponse, error) {
+	var result api.SetSessionModelResponse
+	err := a.core.Call(ctx, api.MethodSessionSetModel, params, &result)
+	if err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 // SessionRequestPermission sends a session/request_permission request to the client.
 func (a *AgentConnection) SessionRequestPermission(
 	ctx context.Context,
@@ -184,6 +210,14 @@ func (a *AgentConnection) TerminalWaitForExit(
 }
 
 // TerminalKill sends a terminal/kill request to the client.
-func (a *AgentConnection) TerminalKill(ctx context.Context, params *api.KillTerminalRequest) error {
-	return a.core.Call(ctx, api.MethodTerminalKill, params, nil)
+func (a *AgentConnection) TerminalKill(
+	ctx context.Context,
+	params *api.KillTerminalCommandRequest,
+) (*api.KillTerminalCommandResponse, error) {
+	var result api.KillTerminalCommandResponse
+	err := a.core.Call(ctx, api.MethodTerminalKill, params, &result)
+	if err != nil {
+		return nil, err
+	}
+	return &result, nil
 }

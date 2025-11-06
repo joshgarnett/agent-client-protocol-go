@@ -305,21 +305,22 @@ type ToolKind string
 
 // ToolKind constants
 const (
-	ToolKindDelete  ToolKind = "delete"  // Removing files or data.
-	ToolKindEdit    ToolKind = "edit"    // Modifying files or content.
-	ToolKindExecute ToolKind = "execute" // Running commands or code.
-	ToolKindFetch   ToolKind = "fetch"   // Retrieving external data.
-	ToolKindMove    ToolKind = "move"    // Moving or renaming files.
-	ToolKindOther   ToolKind = "other"   // Other tool types (default).
-	ToolKindRead    ToolKind = "read"    // Reading files or data.
-	ToolKindSearch  ToolKind = "search"  // Searching for information.
-	ToolKindThink   ToolKind = "think"   // Internal reasoning or planning.
+	ToolKindDelete     ToolKind = "delete"      // Removing files or data.
+	ToolKindEdit       ToolKind = "edit"        // Modifying files or content.
+	ToolKindExecute    ToolKind = "execute"     // Running commands or code.
+	ToolKindFetch      ToolKind = "fetch"       // Retrieving external data.
+	ToolKindMove       ToolKind = "move"        // Moving or renaming files.
+	ToolKindOther      ToolKind = "other"       // Other tool types (default).
+	ToolKindRead       ToolKind = "read"        // Reading files or data.
+	ToolKindSearch     ToolKind = "search"      // Searching for information.
+	ToolKindSwitchMode ToolKind = "switch_mode" // Switching the current session mode.
+	ToolKindThink      ToolKind = "think"       // Internal reasoning or planning.
 )
 
 // IsValid returns true if the ToolKind value is valid.
 func (e ToolKind) IsValid() bool {
 	switch e {
-	case ToolKindDelete, ToolKindEdit, ToolKindExecute, ToolKindFetch, ToolKindMove, ToolKindOther, ToolKindRead, ToolKindSearch, ToolKindThink:
+	case ToolKindDelete, ToolKindEdit, ToolKindExecute, ToolKindFetch, ToolKindMove, ToolKindOther, ToolKindRead, ToolKindSearch, ToolKindSwitchMode, ToolKindThink:
 		return true
 	default:
 		return false
@@ -365,6 +366,7 @@ func AllToolKindValues() []ToolKind {
 		ToolKindOther,
 		ToolKindRead,
 		ToolKindSearch,
+		ToolKindSwitchMode,
 		ToolKindThink,
 	}
 }

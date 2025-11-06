@@ -51,7 +51,7 @@ func TestToolKind(t *testing.T) {
 
 	// Test AllToolKindValues
 	allValues := AllToolKindValues()
-	assert.Len(t, allValues, 9) // Update this count based on actual enum values
+	assert.Len(t, allValues, 10) // Update this count based on actual enum values
 	for _, value := range allValues {
 		assert.True(t, value.IsValid())
 	}
@@ -132,7 +132,7 @@ func TestStopReason(t *testing.T) {
 func TestContentBlock(t *testing.T) {
 	t.Run("TextContent", func(t *testing.T) {
 		// Test constructor
-		block := NewContentBlockText(nil, "Hello, world!")
+		block := NewContentBlockText(nil, nil, "Hello, world!")
 
 		assert.Equal(t, ContentBlockTypeText, block.Type)
 		assert.True(t, block.IsContentBlock(ContentBlockTypeText))
@@ -163,7 +163,7 @@ func TestContentBlock(t *testing.T) {
 
 	t.Run("ImageContent", func(t *testing.T) {
 		// Test constructor
-		block := NewContentBlockImage(nil, "base64data", "image/png", "https://example.com/image.png")
+		block := NewContentBlockImage(nil, nil, "base64data", "image/png", "https://example.com/image.png")
 
 		assert.Equal(t, ContentBlockTypeImage, block.Type)
 		assert.True(t, block.IsContentBlock(ContentBlockTypeImage))
@@ -213,8 +213,8 @@ func TestContentBlock(t *testing.T) {
 // Test SessionUpdate union type.
 func TestSessionUpdate(t *testing.T) {
 	t.Run("AgentMessageChunk", func(t *testing.T) {
-		textBlock := NewContentBlockText(nil, "Agent response")
-		update := NewSessionUpdateAgentMessageChunk(textBlock)
+		textBlock := NewContentBlockText(nil, nil, "Agent response")
+		update := NewSessionUpdateAgentMessageChunk(nil, textBlock)
 
 		assert.Equal(t, SessionUpdateTypeAgentMessageChunk, update.Type)
 		assert.True(t, update.IsSessionUpdate(SessionUpdateTypeAgentMessageChunk))
@@ -246,7 +246,7 @@ func TestSessionUpdate(t *testing.T) {
 			map[string]interface{}{"task": "Step 1"},
 			map[string]interface{}{"task": "Step 2"},
 		}
-		update := NewSessionUpdatePlan(entries)
+		update := NewSessionUpdatePlan(nil, entries)
 
 		assert.Equal(t, SessionUpdateTypePlan, update.Type)
 
@@ -274,7 +274,7 @@ func TestSessionUpdate(t *testing.T) {
 		kind := ToolKindExecute
 		status := ToolCallStatusCompleted
 
-		update := NewSessionUpdateToolCall(
+		update := NewSessionUpdateToolCall(nil,
 			content,
 			&kind,
 			nil, // locations
@@ -313,7 +313,7 @@ func TestSessionUpdate(t *testing.T) {
 // Test ToolCallContent union type.
 func TestToolCallContent(t *testing.T) {
 	t.Run("Content", func(t *testing.T) {
-		contentBlock := NewContentBlockText(nil, "Tool output")
+		contentBlock := NewContentBlockText(nil, nil, "Tool output")
 		toolContent := NewToolCallContentContent(contentBlock)
 
 		assert.Equal(t, ToolCallContentTypeContent, toolContent.Type)
@@ -342,7 +342,7 @@ func TestToolCallContent(t *testing.T) {
 	})
 
 	t.Run("Diff", func(t *testing.T) {
-		toolContent := NewToolCallContentDiff(
+		toolContent := NewToolCallContentDiff(nil,
 			"new file content",
 			"old file content",
 			"/path/to/file.txt",

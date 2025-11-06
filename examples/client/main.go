@@ -106,7 +106,7 @@ func initializeConnection(ctx context.Context, conn *acp.ClientConnection) (api.
 	currentDir, _ := os.Getwd()
 	sessionResponse, err := conn.SessionNew(ctx, &api.NewSessionRequest{
 		Cwd:        currentDir,
-		McpServers: []api.McpServer{},
+		McpServers: []api.NewSessionRequestMcpServersElem{},
 	})
 	if err != nil {
 		return "", fmt.Errorf("failed to create new session: %w", err)
@@ -341,7 +341,7 @@ func runClient() error {
 		promptResponse, err = conn.SessionPrompt(ctx, &api.PromptRequest{
 			SessionId: sessionID,
 			Prompt: []api.PromptRequestPromptElem{
-				*api.NewContentBlockText(nil, input),
+				*api.NewContentBlockText(nil, nil, input),
 			},
 		})
 		if err != nil {

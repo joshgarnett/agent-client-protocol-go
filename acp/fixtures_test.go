@@ -121,8 +121,8 @@ func SampleInitializeRequest() *api.InitializeRequest {
 func SampleNewSessionRequest() *api.NewSessionRequest {
 	return &api.NewSessionRequest{
 		Cwd: "/test/project",
-		McpServers: []api.McpServer{
-			{
+		McpServers: []api.NewSessionRequestMcpServersElem{
+			api.McpServer{
 				Name:    "filesystem",
 				Command: "/usr/local/bin/mcp-server-filesystem",
 				Args:    []string{"--stdio"},

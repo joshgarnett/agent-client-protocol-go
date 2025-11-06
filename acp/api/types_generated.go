@@ -10,8 +10,14 @@ package api
 // See protocol docs: [Agent
 // Capabilities](https://agentclientprotocol.com/protocol/initialization#agent-capabilities)
 type AgentCapabilities struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Whether the agent supports `session/load`.
 	LoadSession bool `json:"loadSession,omitempty" yaml:"loadSession,omitempty"`
+
+	// MCP capabilities supported by the agent.
+	McpCapabilities McpCapabilities `json:"mcpCapabilities,omitempty" yaml:"mcpCapabilities,omitempty"`
 
 	// Prompt capabilities supported by the agent.
 	PromptCapabilities PromptCapabilities `json:"promptCapabilities,omitempty" yaml:"promptCapabilities,omitempty"`
@@ -27,6 +33,93 @@ type AgentCapabilities struct {
 // Notifications do not expect a response.
 type AgentNotification interface{}
 
+type AgentOutgoingMessage struct {
+	// JSON RPC Request Id
+	//
+	// An identifier established by the Client that MUST contain a String, Number, or
+	// NULL value if included. If it is not included it is assumed to be a
+	// notification. The value SHOULD normally not be Null [1] and Numbers SHOULD NOT
+	// contain fractional parts [2]
+	//
+	// The Server MUST reply with the same value in the Response object if included.
+	// This member is used to correlate the context between the two objects.
+	//
+	// [1] The use of Null as a value for the id member in a Request object is
+	// discouraged, because this specification uses a value of Null for Responses with
+	// an unknown id. Also, because JSON-RPC 1.0 uses an id value of Null for
+	// Notifications this could cause confusion in handling.
+	//
+	// [2] Fractional parts may be problematic, since many decimal fractions cannot be
+	// represented exactly as binary fractions.
+	Id interface{} `json:"id" yaml:"id"`
+
+	// Method corresponds to the JSON schema field "method".
+	Method string `json:"method" yaml:"method"`
+
+	// Params corresponds to the JSON schema field "params".
+	Params interface{} `json:"params,omitempty" yaml:"params,omitempty"`
+}
+
+type AgentOutgoingMessageJsonrpc string
+
+const AgentOutgoingMessageJsonrpcA20 AgentOutgoingMessageJsonrpc = "2.0"
+
+type AgentOutgoingMessage_0 struct {
+	// JSON RPC Request Id
+	//
+	// An identifier established by the Client that MUST contain a String, Number, or
+	// NULL value if included. If it is not included it is assumed to be a
+	// notification. The value SHOULD normally not be Null [1] and Numbers SHOULD NOT
+	// contain fractional parts [2]
+	//
+	// The Server MUST reply with the same value in the Response object if included.
+	// This member is used to correlate the context between the two objects.
+	//
+	// [1] The use of Null as a value for the id member in a Request object is
+	// discouraged, because this specification uses a value of Null for Responses with
+	// an unknown id. Also, because JSON-RPC 1.0 uses an id value of Null for
+	// Notifications this could cause confusion in handling.
+	//
+	// [2] Fractional parts may be problematic, since many decimal fractions cannot be
+	// represented exactly as binary fractions.
+	Id interface{} `json:"id" yaml:"id"`
+
+	// Method corresponds to the JSON schema field "method".
+	Method string `json:"method" yaml:"method"`
+
+	// Params corresponds to the JSON schema field "params".
+	Params interface{} `json:"params,omitempty" yaml:"params,omitempty"`
+}
+
+type AgentOutgoingMessage_1 struct {
+	// JSON RPC Request Id
+	//
+	// An identifier established by the Client that MUST contain a String, Number, or
+	// NULL value if included. If it is not included it is assumed to be a
+	// notification. The value SHOULD normally not be Null [1] and Numbers SHOULD NOT
+	// contain fractional parts [2]
+	//
+	// The Server MUST reply with the same value in the Response object if included.
+	// This member is used to correlate the context between the two objects.
+	//
+	// [1] The use of Null as a value for the id member in a Request object is
+	// discouraged, because this specification uses a value of Null for Responses with
+	// an unknown id. Also, because JSON-RPC 1.0 uses an id value of Null for
+	// Notifications this could cause confusion in handling.
+	//
+	// [2] Fractional parts may be problematic, since many decimal fractions cannot be
+	// represented exactly as binary fractions.
+	Id interface{} `json:"id" yaml:"id"`
+}
+
+type AgentOutgoingMessage_2 struct {
+	// Method corresponds to the JSON schema field "method".
+	Method string `json:"method" yaml:"method"`
+
+	// Params corresponds to the JSON schema field "params".
+	Params interface{} `json:"params,omitempty" yaml:"params,omitempty"`
+}
+
 // All possible requests that an agent can send to a client.
 //
 // This enum is used internally for routing RPC requests. You typically won't need
@@ -41,37 +134,15 @@ type AgentRequest interface{}
 // to use this directly - the responses are handled automatically by the
 // connection.
 //
-// These are responses to the corresponding ClientRequest variants.
+// These are responses to the corresponding `ClientRequest` variants.
 type AgentResponse interface{}
 
 // Optional annotations for the client. The client can use annotations to inform
 // how objects are used or displayed
 type Annotations struct {
-	// Audience corresponds to the JSON schema field "audience".
-	Audience []Role `json:"audience,omitempty" yaml:"audience,omitempty"`
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
 
-	// LastModified corresponds to the JSON schema field "lastModified".
-	LastModified *string `json:"lastModified,omitempty" yaml:"lastModified,omitempty"`
-
-	// Priority corresponds to the JSON schema field "priority".
-	Priority *float64 `json:"priority,omitempty" yaml:"priority,omitempty"`
-}
-
-// Audio provided to or from an LLM.
-type AudioContent struct {
-	// Annotations corresponds to the JSON schema field "annotations".
-	Annotations *AudioContentAnnotations `json:"annotations,omitempty" yaml:"annotations,omitempty"`
-
-	// Data corresponds to the JSON schema field "data".
-	Data string `json:"data" yaml:"data"`
-
-	// MimeType corresponds to the JSON schema field "mimeType".
-	MimeType string `json:"mimeType" yaml:"mimeType"`
-}
-
-// Optional annotations for the client. The client can use annotations to inform
-// how objects are used or displayed
-type AudioContentAnnotations struct {
 	// Audience corresponds to the JSON schema field "audience".
 	Audience []Role `json:"audience,omitempty" yaml:"audience,omitempty"`
 
@@ -84,6 +155,9 @@ type AudioContentAnnotations struct {
 
 // Describes an available authentication method.
 type AuthMethod struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Optional description providing more details about this authentication method.
 	Description *string `json:"description,omitempty" yaml:"description,omitempty"`
 
@@ -101,37 +175,52 @@ type AuthMethodId string
 //
 // Specifies which authentication method to use.
 type AuthenticateRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The ID of the authentication method to use.
 	// Must be one of the methods advertised in the initialize response.
 	MethodId AuthMethodId `json:"methodId" yaml:"methodId"`
 }
 
+// Response to authenticate method
+type AuthenticateResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+}
+
 // Information about a command.
 type AvailableCommand struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Human-readable description of what the command does.
 	Description string `json:"description" yaml:"description"`
 
 	// Input for the command if required
 	Input interface{} `json:"input,omitempty" yaml:"input,omitempty"`
 
-	// Command name (e.g., "create_plan", "research_codebase").
+	// Command name (e.g., `create_plan`, `research_codebase`).
 	Name string `json:"name" yaml:"name"`
 }
 
 // All text that was typed after the command name is provided as input.
 type AvailableCommandInput struct {
-	// A brief description of the expected input
+	// A hint to display when the input hasn't been provided yet
 	Hint string `json:"hint" yaml:"hint"`
 }
 
 // All text that was typed after the command name is provided as input.
 type AvailableCommandInput_0 struct {
-	// A brief description of the expected input
+	// A hint to display when the input hasn't been provided yet
 	Hint string `json:"hint" yaml:"hint"`
 }
 
 // Binary resource contents.
 type BlobResourceContents struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Blob corresponds to the JSON schema field "blob".
 	Blob string `json:"blob" yaml:"blob"`
 
@@ -147,6 +236,9 @@ type BlobResourceContents struct {
 // See protocol docs:
 // [Cancellation](https://agentclientprotocol.com/protocol/prompt-turn#cancellation)
 type CancelNotification struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The ID of the session to cancel operations for.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 }
@@ -159,14 +251,14 @@ type CancelNotification struct {
 // See protocol docs: [Client
 // Capabilities](https://agentclientprotocol.com/protocol/initialization#client-capabilities)
 type ClientCapabilities struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// File system capabilities supported by the client.
 	// Determines which file operations the agent can request.
 	Fs FileSystemCapability `json:"fs,omitempty" yaml:"fs,omitempty"`
 
-	// **UNSTABLE**
-	//
-	// This capability is not part of the spec yet, and may be removed or changed at
-	// any point.
+	// Whether the Client support all `terminal/*` methods.
 	Terminal bool `json:"terminal,omitempty" yaml:"terminal,omitempty"`
 }
 
@@ -179,6 +271,93 @@ type ClientCapabilities struct {
 //
 // Notifications do not expect a response.
 type ClientNotification interface{}
+
+type ClientOutgoingMessage struct {
+	// JSON RPC Request Id
+	//
+	// An identifier established by the Client that MUST contain a String, Number, or
+	// NULL value if included. If it is not included it is assumed to be a
+	// notification. The value SHOULD normally not be Null [1] and Numbers SHOULD NOT
+	// contain fractional parts [2]
+	//
+	// The Server MUST reply with the same value in the Response object if included.
+	// This member is used to correlate the context between the two objects.
+	//
+	// [1] The use of Null as a value for the id member in a Request object is
+	// discouraged, because this specification uses a value of Null for Responses with
+	// an unknown id. Also, because JSON-RPC 1.0 uses an id value of Null for
+	// Notifications this could cause confusion in handling.
+	//
+	// [2] Fractional parts may be problematic, since many decimal fractions cannot be
+	// represented exactly as binary fractions.
+	Id interface{} `json:"id" yaml:"id"`
+
+	// Method corresponds to the JSON schema field "method".
+	Method string `json:"method" yaml:"method"`
+
+	// Params corresponds to the JSON schema field "params".
+	Params interface{} `json:"params,omitempty" yaml:"params,omitempty"`
+}
+
+type ClientOutgoingMessageJsonrpc string
+
+const ClientOutgoingMessageJsonrpcA20 ClientOutgoingMessageJsonrpc = "2.0"
+
+type ClientOutgoingMessage_0 struct {
+	// JSON RPC Request Id
+	//
+	// An identifier established by the Client that MUST contain a String, Number, or
+	// NULL value if included. If it is not included it is assumed to be a
+	// notification. The value SHOULD normally not be Null [1] and Numbers SHOULD NOT
+	// contain fractional parts [2]
+	//
+	// The Server MUST reply with the same value in the Response object if included.
+	// This member is used to correlate the context between the two objects.
+	//
+	// [1] The use of Null as a value for the id member in a Request object is
+	// discouraged, because this specification uses a value of Null for Responses with
+	// an unknown id. Also, because JSON-RPC 1.0 uses an id value of Null for
+	// Notifications this could cause confusion in handling.
+	//
+	// [2] Fractional parts may be problematic, since many decimal fractions cannot be
+	// represented exactly as binary fractions.
+	Id interface{} `json:"id" yaml:"id"`
+
+	// Method corresponds to the JSON schema field "method".
+	Method string `json:"method" yaml:"method"`
+
+	// Params corresponds to the JSON schema field "params".
+	Params interface{} `json:"params,omitempty" yaml:"params,omitempty"`
+}
+
+type ClientOutgoingMessage_1 struct {
+	// JSON RPC Request Id
+	//
+	// An identifier established by the Client that MUST contain a String, Number, or
+	// NULL value if included. If it is not included it is assumed to be a
+	// notification. The value SHOULD normally not be Null [1] and Numbers SHOULD NOT
+	// contain fractional parts [2]
+	//
+	// The Server MUST reply with the same value in the Response object if included.
+	// This member is used to correlate the context between the two objects.
+	//
+	// [1] The use of Null as a value for the id member in a Request object is
+	// discouraged, because this specification uses a value of Null for Responses with
+	// an unknown id. Also, because JSON-RPC 1.0 uses an id value of Null for
+	// Notifications this could cause confusion in handling.
+	//
+	// [2] Fractional parts may be problematic, since many decimal fractions cannot be
+	// represented exactly as binary fractions.
+	Id interface{} `json:"id" yaml:"id"`
+}
+
+type ClientOutgoingMessage_2 struct {
+	// Method corresponds to the JSON schema field "method".
+	Method string `json:"method" yaml:"method"`
+
+	// Params corresponds to the JSON schema field "params".
+	Params interface{} `json:"params,omitempty" yaml:"params,omitempty"`
+}
 
 // All possible requests that a client can send to an agent.
 //
@@ -194,7 +373,7 @@ type ClientRequest interface{}
 // to use this directly - the responses are handled automatically by the
 // connection.
 //
-// These are responses to the corresponding AgentRequest variants.
+// These are responses to the corresponding `AgentRequest` variants.
 type ClientResponse interface{}
 
 // Content blocks represent displayable information in the Agent Client Protocol.
@@ -215,59 +394,54 @@ type ClientResponse interface{}
 //
 // See protocol docs: [Content](https://agentclientprotocol.com/protocol/content)
 type CreateTerminalRequest struct {
-	// Args corresponds to the JSON schema field "args".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// Array of command arguments.
 	Args []string `json:"args,omitempty" yaml:"args,omitempty"`
 
-	// Command corresponds to the JSON schema field "command".
+	// The command to execute.
 	Command string `json:"command" yaml:"command"`
 
-	// Cwd corresponds to the JSON schema field "cwd".
+	// Working directory for the command (absolute path).
 	Cwd *string `json:"cwd,omitempty" yaml:"cwd,omitempty"`
 
-	// Env corresponds to the JSON schema field "env".
+	// Environment variables for the command.
 	Env []EnvVariable `json:"env,omitempty" yaml:"env,omitempty"`
 
-	// OutputByteLimit corresponds to the JSON schema field "outputByteLimit".
+	// Maximum number of output bytes to retain.
+	//
+	// When the limit is exceeded, the Client truncates from the beginning of the
+	// output
+	// to stay within the limit.
+	//
+	// The Client MUST ensure truncation happens at a character boundary to maintain
+	// valid
+	// string output, even if this means the retained output is slightly less than the
+	// specified limit.
 	OutputByteLimit *int `json:"outputByteLimit,omitempty" yaml:"outputByteLimit,omitempty"`
 
-	// SessionId corresponds to the JSON schema field "sessionId".
+	// The session ID for this request.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 }
 
+// Response containing the ID of the created terminal.
 type CreateTerminalResponse struct {
-	// TerminalId corresponds to the JSON schema field "terminalId".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The unique identifier for the created terminal.
 	TerminalId string `json:"terminalId" yaml:"terminalId"`
 }
 
-// The contents of a resource, embedded into a prompt or tool call result.
-type EmbeddedResource struct {
-	// Annotations corresponds to the JSON schema field "annotations".
-	Annotations *EmbeddedResourceAnnotations `json:"annotations,omitempty" yaml:"annotations,omitempty"`
-
-	// Resource corresponds to the JSON schema field "resource".
-	Resource EmbeddedResourceResource `json:"resource" yaml:"resource"`
-}
-
-// Optional annotations for the client. The client can use annotations to inform
-// how objects are used or displayed
-type EmbeddedResourceAnnotations struct {
-	// Audience corresponds to the JSON schema field "audience".
-	Audience []Role `json:"audience,omitempty" yaml:"audience,omitempty"`
-
-	// LastModified corresponds to the JSON schema field "lastModified".
-	LastModified *string `json:"lastModified,omitempty" yaml:"lastModified,omitempty"`
-
-	// Priority corresponds to the JSON schema field "priority".
-	Priority *float64 `json:"priority,omitempty" yaml:"priority,omitempty"`
-}
-
-type EmbeddedResourceResource interface{}
-
 // Resource content that can be embedded in a message.
-type EmbeddedResourceResource_1 interface{}
+type EmbeddedResourceResource interface{}
 
 // An environment variable to set when launching an MCP server.
 type EnvVariable struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The name of the environment variable.
 	Name string `json:"name" yaml:"name"`
 
@@ -275,11 +449,36 @@ type EnvVariable struct {
 	Value string `json:"value" yaml:"value"`
 }
 
+// JSON-RPC error object.
+//
+// Represents an error that occurred during method execution, following the
+// JSON-RPC 2.0 error object specification with optional additional data.
+//
+// See protocol docs: [JSON-RPC Error
+// Object](https://www.jsonrpc.org/specification#error_object)
+type Error struct {
+	// A number indicating the error type that occurred.
+	// This must be an integer as defined in the JSON-RPC specification.
+	Code int `json:"code" yaml:"code"`
+
+	// Optional primitive or structured value that contains additional information
+	// about the error.
+	// This may include debugging information or context-specific details.
+	Data interface{} `json:"data,omitempty" yaml:"data,omitempty"`
+
+	// A string providing a short description of the error.
+	// The message should be limited to a concise single sentence.
+	Message string `json:"message" yaml:"message"`
+}
+
 // File system capabilities that a client may support.
 //
 // See protocol docs:
 // [FileSystem](https://agentclientprotocol.com/protocol/initialization#filesystem)
 type FileSystemCapability struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Whether the Client supports `fs/read_text_file` requests.
 	ReadTextFile bool `json:"readTextFile,omitempty" yaml:"readTextFile,omitempty"`
 
@@ -287,32 +486,34 @@ type FileSystemCapability struct {
 	WriteTextFile bool `json:"writeTextFile,omitempty" yaml:"writeTextFile,omitempty"`
 }
 
-// An image provided to or from an LLM.
-type ImageContent struct {
-	// Annotations corresponds to the JSON schema field "annotations".
-	Annotations *ImageContentAnnotations `json:"annotations,omitempty" yaml:"annotations,omitempty"`
+// An HTTP header to set when making requests to the MCP server.
+type HttpHeader struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
 
-	// Data corresponds to the JSON schema field "data".
-	Data string `json:"data" yaml:"data"`
+	// The name of the HTTP header.
+	Name string `json:"name" yaml:"name"`
 
-	// MimeType corresponds to the JSON schema field "mimeType".
-	MimeType string `json:"mimeType" yaml:"mimeType"`
-
-	// Uri corresponds to the JSON schema field "uri".
-	Uri *string `json:"uri,omitempty" yaml:"uri,omitempty"`
+	// The value to set for the HTTP header.
+	Value string `json:"value" yaml:"value"`
 }
 
-// Optional annotations for the client. The client can use annotations to inform
-// how objects are used or displayed
-type ImageContentAnnotations struct {
-	// Audience corresponds to the JSON schema field "audience".
-	Audience []Role `json:"audience,omitempty" yaml:"audience,omitempty"`
+// Describes the name and version of an MCP implementation, with an optional
+// title for UI representation.
+type Implementation struct {
+	// Intended for programmatic or logical use, but can be used as a display
+	// name fallback if title isn’t present.
+	Name string `json:"name" yaml:"name"`
 
-	// LastModified corresponds to the JSON schema field "lastModified".
-	LastModified *string `json:"lastModified,omitempty" yaml:"lastModified,omitempty"`
+	// Intended for UI and end-user contexts — optimized to be human-readable
+	// and easily understood.
+	//
+	// If not provided, the name should be used for display.
+	Title *string `json:"title,omitempty" yaml:"title,omitempty"`
 
-	// Priority corresponds to the JSON schema field "priority".
-	Priority *float64 `json:"priority,omitempty" yaml:"priority,omitempty"`
+	// Version of the implementation. Can be displayed to the user or used
+	// for debugging or metrics purposes.
+	Version string `json:"version" yaml:"version"`
 }
 
 // Request parameters for the initialize method.
@@ -322,11 +523,37 @@ type ImageContentAnnotations struct {
 // See protocol docs:
 // [Initialization](https://agentclientprotocol.com/protocol/initialization)
 type InitializeRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Capabilities supported by the client.
 	ClientCapabilities ClientCapabilities `json:"clientCapabilities,omitempty" yaml:"clientCapabilities,omitempty"`
 
+	// Information about the Client name and version sent to the Agent.
+	//
+	// Note: in future versions of the protocol, this will be required.
+	ClientInfo *InitializeRequestClientInfo `json:"clientInfo,omitempty" yaml:"clientInfo,omitempty"`
+
 	// The latest protocol version supported by the client.
 	ProtocolVersion ProtocolVersion `json:"protocolVersion" yaml:"protocolVersion"`
+}
+
+// Describes the name and version of an MCP implementation, with an optional
+// title for UI representation.
+type InitializeRequestClientInfo struct {
+	// Intended for programmatic or logical use, but can be used as a display
+	// name fallback if title isn’t present.
+	Name string `json:"name" yaml:"name"`
+
+	// Intended for UI and end-user contexts — optimized to be human-readable
+	// and easily understood.
+	//
+	// If not provided, the name should be used for display.
+	Title *string `json:"title,omitempty" yaml:"title,omitempty"`
+
+	// Version of the implementation. Can be displayed to the user or used
+	// for debugging or metrics purposes.
+	Version string `json:"version" yaml:"version"`
 }
 
 // Response from the initialize method.
@@ -336,8 +563,16 @@ type InitializeRequest struct {
 // See protocol docs:
 // [Initialization](https://agentclientprotocol.com/protocol/initialization)
 type InitializeResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Capabilities supported by the agent.
 	AgentCapabilities AgentCapabilities `json:"agentCapabilities,omitempty" yaml:"agentCapabilities,omitempty"`
+
+	// Information about the Agent name and version sent to the Client.
+	//
+	// Note: in future versions of the protocol, this will be required.
+	AgentInfo *InitializeResponseAgentInfo `json:"agentInfo,omitempty" yaml:"agentInfo,omitempty"`
 
 	// Authentication methods supported by the agent.
 	AuthMethods []AuthMethod `json:"authMethods,omitempty" yaml:"authMethods,omitempty"`
@@ -349,39 +584,192 @@ type InitializeResponse struct {
 	ProtocolVersion ProtocolVersion `json:"protocolVersion" yaml:"protocolVersion"`
 }
 
-type KillTerminalRequest struct {
-	// SessionId corresponds to the JSON schema field "sessionId".
+// Describes the name and version of an MCP implementation, with an optional
+// title for UI representation.
+type InitializeResponseAgentInfo struct {
+	// Intended for programmatic or logical use, but can be used as a display
+	// name fallback if title isn’t present.
+	Name string `json:"name" yaml:"name"`
+
+	// Intended for UI and end-user contexts — optimized to be human-readable
+	// and easily understood.
+	//
+	// If not provided, the name should be used for display.
+	Title *string `json:"title,omitempty" yaml:"title,omitempty"`
+
+	// Version of the implementation. Can be displayed to the user or used
+	// for debugging or metrics purposes.
+	Version string `json:"version" yaml:"version"`
+}
+
+// Request to kill a terminal command without releasing the terminal.
+type KillTerminalCommandRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The session ID for this request.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 
-	// TerminalId corresponds to the JSON schema field "terminalId".
+	// The ID of the terminal to kill.
 	TerminalId string `json:"terminalId" yaml:"terminalId"`
+}
+
+// Response to terminal/kill command method
+type KillTerminalCommandResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
 }
 
 // Request parameters for loading an existing session.
 //
-// Only available if the agent supports the `loadSession` capability.
+// Only available if the Agent supports the `loadSession` capability.
 //
 // See protocol docs: [Loading
 // Sessions](https://agentclientprotocol.com/protocol/session-setup#loading-sessions)
 type LoadSessionRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The working directory for this session.
 	Cwd string `json:"cwd" yaml:"cwd"`
 
 	// List of MCP servers to connect to for this session.
-	McpServers []McpServer `json:"mcpServers" yaml:"mcpServers"`
+	McpServers []LoadSessionRequestMcpServersElem `json:"mcpServers" yaml:"mcpServers"`
 
 	// The ID of the session to load.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 }
 
-// Configuration for connecting to an MCP (Model Context Protocol) server.
+type LoadSessionRequestMcpServersElem interface{}
+
+// Response from loading an existing session.
+type LoadSessionResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// **UNSTABLE**
+	//
+	// This capability is not part of the spec yet, and may be removed or changed at
+	// any point.
+	//
+	// Initial model state if supported by the Agent
+	Models *LoadSessionResponseModels `json:"models,omitempty" yaml:"models,omitempty"`
+
+	// Initial mode state if supported by the Agent
+	//
+	// See protocol docs: [Session
+	// Modes](https://agentclientprotocol.com/protocol/session-modes)
+	Modes *LoadSessionResponseModes `json:"modes,omitempty" yaml:"modes,omitempty"`
+}
+
+// **UNSTABLE**
 //
-// MCP servers provide tools and context that the agent can use when
-// processing prompts.
+// This capability is not part of the spec yet, and may be removed or changed at
+// any point.
 //
-// See protocol docs: [MCP
-// Servers](https://agentclientprotocol.com/protocol/session-setup#mcp-servers)
+// The set of models and the one currently active.
+type LoadSessionResponseModels struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The set of models that the Agent can use
+	AvailableModels []ModelInfo `json:"availableModels" yaml:"availableModels"`
+
+	// The current model the Agent is in.
+	CurrentModelId ModelId `json:"currentModelId" yaml:"currentModelId"`
+}
+
+// The set of modes and the one currently active.
+type LoadSessionResponseModes struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The set of modes that the Agent can operate in
+	AvailableModes []SessionMode `json:"availableModes" yaml:"availableModes"`
+
+	// The current mode the Agent is in.
+	CurrentModeId SessionModeId `json:"currentModeId" yaml:"currentModeId"`
+}
+
+// MCP capabilities supported by the agent
+type McpCapabilities struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// Agent supports [`McpServer::Http`].
+	Http bool `json:"http,omitempty" yaml:"http,omitempty"`
+
+	// Agent supports [`McpServer::Sse`].
+	Sse bool `json:"sse,omitempty" yaml:"sse,omitempty"`
+}
+
+// HTTP transport configuration
+//
+// Only available when the Agent capabilities indicate `mcp_capabilities.http` is
+// `true`.
 type McpServer struct {
+	// Command-line arguments to pass to the MCP server.
+	Args []string `json:"args" yaml:"args"`
+
+	// Path to the MCP server executable.
+	Command string `json:"command" yaml:"command"`
+
+	// Environment variables to set when launching the MCP server.
+	Env []EnvVariable `json:"env" yaml:"env"`
+
+	// HTTP headers to set when making requests to the MCP server.
+	Headers []HttpHeader `json:"headers" yaml:"headers"`
+
+	// Human-readable name identifying this MCP server.
+	Name string `json:"name" yaml:"name"`
+
+	// Type corresponds to the JSON schema field "type".
+	Type string `json:"type" yaml:"type"`
+
+	// URL to the MCP server.
+	Url string `json:"url" yaml:"url"`
+}
+
+// HTTP transport configuration
+//
+// Only available when the Agent capabilities indicate `mcp_capabilities.http` is
+// `true`.
+type McpServer_0 struct {
+	// HTTP headers to set when making requests to the MCP server.
+	Headers []HttpHeader `json:"headers" yaml:"headers"`
+
+	// Human-readable name identifying this MCP server.
+	Name string `json:"name" yaml:"name"`
+
+	// Type corresponds to the JSON schema field "type".
+	Type string `json:"type" yaml:"type"`
+
+	// URL to the MCP server.
+	Url string `json:"url" yaml:"url"`
+}
+
+// SSE transport configuration
+//
+// Only available when the Agent capabilities indicate `mcp_capabilities.sse` is
+// `true`.
+type McpServer_1 struct {
+	// HTTP headers to set when making requests to the MCP server.
+	Headers []HttpHeader `json:"headers" yaml:"headers"`
+
+	// Human-readable name identifying this MCP server.
+	Name string `json:"name" yaml:"name"`
+
+	// Type corresponds to the JSON schema field "type".
+	Type string `json:"type" yaml:"type"`
+
+	// URL to the MCP server.
+	Url string `json:"url" yaml:"url"`
+}
+
+// Stdio transport configuration
+//
+// All Agents MUST support this transport.
+type McpServer_2 struct {
 	// Command-line arguments to pass to the MCP server.
 	Args []string `json:"args" yaml:"args"`
 
@@ -395,27 +783,72 @@ type McpServer struct {
 	Name string `json:"name" yaml:"name"`
 }
 
+// **UNSTABLE**
+//
+// This capability is not part of the spec yet, and may be removed or changed at
+// any point.
+//
+// A unique identifier for a model.
+type ModelId string
+
+// **UNSTABLE**
+//
+// This capability is not part of the spec yet, and may be removed or changed at
+// any point.
+//
+// Information about a selectable model.
+type ModelInfo struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// Optional description of the model.
+	Description *string `json:"description,omitempty" yaml:"description,omitempty"`
+
+	// Unique identifier for the model.
+	ModelId ModelId `json:"modelId" yaml:"modelId"`
+
+	// Human-readable name of the model.
+	Name string `json:"name" yaml:"name"`
+}
+
 // Request parameters for creating a new session.
 //
 // See protocol docs: [Creating a
 // Session](https://agentclientprotocol.com/protocol/session-setup#creating-a-session)
 type NewSessionRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The working directory for this session. Must be an absolute path.
 	Cwd string `json:"cwd" yaml:"cwd"`
 
 	// List of MCP (Model Context Protocol) servers the agent should connect to.
-	McpServers []McpServer `json:"mcpServers" yaml:"mcpServers"`
+	McpServers []NewSessionRequestMcpServersElem `json:"mcpServers" yaml:"mcpServers"`
 }
+
+type NewSessionRequestMcpServersElem interface{}
 
 // Response from creating a new session.
 //
 // See protocol docs: [Creating a
 // Session](https://agentclientprotocol.com/protocol/session-setup#creating-a-session)
 type NewSessionResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// **UNSTABLE**
 	//
-	// Commands that may be executed via `session/prompt` requests
-	AvailableCommands []AvailableCommand `json:"availableCommands,omitempty" yaml:"availableCommands,omitempty"`
+	// This capability is not part of the spec yet, and may be removed or changed at
+	// any point.
+	//
+	// Initial model state if supported by the Agent
+	Models *NewSessionResponseModels `json:"models,omitempty" yaml:"models,omitempty"`
+
+	// Initial mode state if supported by the Agent
+	//
+	// See protocol docs: [Session
+	// Modes](https://agentclientprotocol.com/protocol/session-modes)
+	Modes *NewSessionResponseModes `json:"modes,omitempty" yaml:"modes,omitempty"`
 
 	// Unique identifier for the created session.
 	//
@@ -423,8 +856,40 @@ type NewSessionResponse struct {
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 }
 
+// **UNSTABLE**
+//
+// This capability is not part of the spec yet, and may be removed or changed at
+// any point.
+//
+// The set of models and the one currently active.
+type NewSessionResponseModels struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The set of models that the Agent can use
+	AvailableModels []ModelInfo `json:"availableModels" yaml:"availableModels"`
+
+	// The current model the Agent is in.
+	CurrentModelId ModelId `json:"currentModelId" yaml:"currentModelId"`
+}
+
+// The set of modes and the one currently active.
+type NewSessionResponseModes struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The set of modes that the Agent can operate in
+	AvailableModes []SessionMode `json:"availableModes" yaml:"availableModes"`
+
+	// The current mode the Agent is in.
+	CurrentModeId SessionModeId `json:"currentModeId" yaml:"currentModeId"`
+}
+
 // An option presented to the user when requesting permission.
 type PermissionOption struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Hint about the nature of this permission option.
 	Kind PermissionOptionKind `json:"kind" yaml:"kind"`
 
@@ -439,22 +904,10 @@ type PermissionOption struct {
 type PermissionOptionId string
 
 // Hint about the nature of this permission option.
-type Plan struct {
-	// The list of tasks to be accomplished.
-	//
-	// When updating a plan, the agent must send a complete list of all entries
-	// with their current status. The client replaces the entire plan with each
-	// update.
-	Entries []PlanEntry `json:"entries" yaml:"entries"`
-}
-
-// A single entry in the execution plan.
-//
-// Represents a task or goal that the assistant intends to accomplish
-// as part of fulfilling the user's request.
-// See protocol docs: [Plan
-// Entries](https://agentclientprotocol.com/protocol/agent-plan#plan-entries)
 type PlanEntry struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Human-readable description of what this task aims to accomplish.
 	Content string `json:"content" yaml:"content"`
 
@@ -469,6 +922,9 @@ type PlanEntry struct {
 // The relative importance of this task.
 // Used to indicate which tasks are most critical to the overall goal.
 type PromptCapabilities struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Agent supports [`ContentBlock::Audio`].
 	Audio bool `json:"audio,omitempty" yaml:"audio,omitempty"`
 
@@ -489,6 +945,9 @@ type PromptCapabilities struct {
 // See protocol docs: [User
 // Message](https://agentclientprotocol.com/protocol/prompt-turn#1-user-message)
 type PromptRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The blocks of content that compose the user's message.
 	//
 	// As a baseline, the Agent MUST support [`ContentBlock::Text`] and
@@ -516,6 +975,9 @@ type PromptRequestPromptElem interface{}
 // See protocol docs: [Check for
 // Completion](https://agentclientprotocol.com/protocol/prompt-turn#4-check-for-completion)
 type PromptResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Indicates why the agent stopped processing the turn.
 	StopReason PromptResponseStopReason `json:"stopReason" yaml:"stopReason"`
 }
@@ -533,10 +995,13 @@ type ProtocolVersion int
 //
 // Only available if the client supports the `fs.readTextFile` capability.
 type ReadTextFileRequest struct {
-	// Optional maximum number of lines to read.
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// Maximum number of lines to read.
 	Limit *int `json:"limit,omitempty" yaml:"limit,omitempty"`
 
-	// Optional line number to start reading from (1-based).
+	// Line number to start reading from (1-based).
 	Line *int `json:"line,omitempty" yaml:"line,omitempty"`
 
 	// Absolute path to the file to read.
@@ -548,16 +1013,29 @@ type ReadTextFileRequest struct {
 
 // Response containing the contents of a text file.
 type ReadTextFileResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Content corresponds to the JSON schema field "content".
 	Content string `json:"content" yaml:"content"`
 }
 
+// Request to release a terminal and free its resources.
 type ReleaseTerminalRequest struct {
-	// SessionId corresponds to the JSON schema field "sessionId".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The session ID for this request.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 
-	// TerminalId corresponds to the JSON schema field "terminalId".
+	// The ID of the terminal to release.
 	TerminalId string `json:"terminalId" yaml:"terminalId"`
+}
+
+// Response to terminal/release method
+type ReleaseTerminalResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
 }
 
 // The outcome of a permission request.
@@ -570,6 +1048,9 @@ type RequestPermissionOutcome interface{}
 // See protocol docs: [Requesting
 // Permission](https://agentclientprotocol.com/protocol/tool-calls#requesting-permission)
 type RequestPermissionRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Available permission options for the user to choose from.
 	Options []PermissionOption `json:"options" yaml:"options"`
 
@@ -577,55 +1058,52 @@ type RequestPermissionRequest struct {
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 
 	// Details about the tool call requiring permission.
-	ToolCall ToolCallUpdate `json:"toolCall" yaml:"toolCall"`
+	ToolCall RequestPermissionRequestToolCall `json:"toolCall" yaml:"toolCall"`
 }
+
+// Details about the tool call requiring permission.
+type RequestPermissionRequestToolCall struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// Replace the content collection.
+	Content []RequestPermissionRequestToolCallContentElem `json:"content,omitempty" yaml:"content,omitempty"`
+
+	// Update the tool kind.
+	Kind interface{} `json:"kind,omitempty" yaml:"kind,omitempty"`
+
+	// Replace the locations collection.
+	Locations []ToolCallLocation `json:"locations,omitempty" yaml:"locations,omitempty"`
+
+	// Update the raw input.
+	RawInput interface{} `json:"rawInput,omitempty" yaml:"rawInput,omitempty"`
+
+	// Update the raw output.
+	RawOutput interface{} `json:"rawOutput,omitempty" yaml:"rawOutput,omitempty"`
+
+	// Update the execution status.
+	Status interface{} `json:"status,omitempty" yaml:"status,omitempty"`
+
+	// Update the human-readable title.
+	Title *string `json:"title,omitempty" yaml:"title,omitempty"`
+
+	// The ID of the tool call being updated.
+	ToolCallId ToolCallId `json:"toolCallId" yaml:"toolCallId"`
+}
+
+type RequestPermissionRequestToolCallContentElem interface{}
 
 // Response to a permission request.
 type RequestPermissionResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The user's decision on the permission request.
 	Outcome RequestPermissionResponseOutcome `json:"outcome" yaml:"outcome"`
 }
 
 // The user's decision on the permission request.
 type RequestPermissionResponseOutcome interface{}
-
-// A resource that the server is capable of reading, included in a prompt or tool
-// call result.
-type ResourceLink struct {
-	// Annotations corresponds to the JSON schema field "annotations".
-	Annotations *ResourceLinkAnnotations `json:"annotations,omitempty" yaml:"annotations,omitempty"`
-
-	// Description corresponds to the JSON schema field "description".
-	Description *string `json:"description,omitempty" yaml:"description,omitempty"`
-
-	// MimeType corresponds to the JSON schema field "mimeType".
-	MimeType *string `json:"mimeType,omitempty" yaml:"mimeType,omitempty"`
-
-	// Name corresponds to the JSON schema field "name".
-	Name string `json:"name" yaml:"name"`
-
-	// Size corresponds to the JSON schema field "size".
-	Size *int `json:"size,omitempty" yaml:"size,omitempty"`
-
-	// Title corresponds to the JSON schema field "title".
-	Title *string `json:"title,omitempty" yaml:"title,omitempty"`
-
-	// Uri corresponds to the JSON schema field "uri".
-	Uri string `json:"uri" yaml:"uri"`
-}
-
-// Optional annotations for the client. The client can use annotations to inform
-// how objects are used or displayed
-type ResourceLinkAnnotations struct {
-	// Audience corresponds to the JSON schema field "audience".
-	Audience []Role `json:"audience,omitempty" yaml:"audience,omitempty"`
-
-	// LastModified corresponds to the JSON schema field "lastModified".
-	LastModified *string `json:"lastModified,omitempty" yaml:"lastModified,omitempty"`
-
-	// Priority corresponds to the JSON schema field "priority".
-	Priority *float64 `json:"priority,omitempty" yaml:"priority,omitempty"`
-}
 
 type Role string
 
@@ -650,6 +1128,56 @@ const RoleUser Role = "user"
 // ID](https://agentclientprotocol.com/protocol/session-setup#session-id)
 type SessionId string
 
+// A mode the agent can operate in.
+//
+// See protocol docs: [Session
+// Modes](https://agentclientprotocol.com/protocol/session-modes)
+type SessionMode struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// Description corresponds to the JSON schema field "description".
+	Description *string `json:"description,omitempty" yaml:"description,omitempty"`
+
+	// Id corresponds to the JSON schema field "id".
+	Id SessionModeId `json:"id" yaml:"id"`
+
+	// Name corresponds to the JSON schema field "name".
+	Name string `json:"name" yaml:"name"`
+}
+
+// Unique identifier for a Session Mode.
+type SessionModeId string
+
+// The set of modes and the one currently active.
+type SessionModeState struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The set of modes that the Agent can operate in
+	AvailableModes []SessionMode `json:"availableModes" yaml:"availableModes"`
+
+	// The current mode the Agent is in.
+	CurrentModeId SessionModeId `json:"currentModeId" yaml:"currentModeId"`
+}
+
+// **UNSTABLE**
+//
+// This capability is not part of the spec yet, and may be removed or changed at
+// any point.
+//
+// The set of models and the one currently active.
+type SessionModelState struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The set of models that the Agent can use
+	AvailableModels []ModelInfo `json:"availableModels" yaml:"availableModels"`
+
+	// The current model the Agent is in.
+	CurrentModelId ModelId `json:"currentModelId" yaml:"currentModelId"`
+}
+
 // Notification containing a session update from the agent.
 //
 // Used to stream real-time progress and results during prompt processing.
@@ -657,6 +1185,9 @@ type SessionId string
 // See protocol docs: [Agent Reports
 // Output](https://agentclientprotocol.com/protocol/prompt-turn#3-agent-reports-output)
 type SessionNotification struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The ID of the session this update pertains to.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 
@@ -673,51 +1204,110 @@ type SessionNotificationUpdate interface{}
 //
 // See protocol docs: [Agent Reports
 // Output](https://agentclientprotocol.com/protocol/prompt-turn#3-agent-reports-output)
+type SetSessionModeRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The ID of the mode to set.
+	ModeId SessionModeId `json:"modeId" yaml:"modeId"`
+
+	// The ID of the session to set the mode for.
+	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
+}
+
+// Response to `session/set_mode` method.
+type SetSessionModeResponse struct {
+	// Meta corresponds to the JSON schema field "_meta".
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+}
+
+// **UNSTABLE**
+//
+// This capability is not part of the spec yet, and may be removed or changed at
+// any point.
+//
+// Request parameters for setting a session model.
+type SetSessionModelRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The ID of the model to set.
+	ModelId ModelId `json:"modelId" yaml:"modelId"`
+
+	// The ID of the session to set the model for.
+	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
+}
+
+// **UNSTABLE**
+//
+// This capability is not part of the spec yet, and may be removed or changed at
+// any point.
+//
+// Response to `session/set_model` method.
+type SetSessionModelResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+}
+
+// Reasons why an agent stops processing a prompt turn.
+//
+// See protocol docs: [Stop
+// Reasons](https://agentclientprotocol.com/protocol/prompt-turn#stop-reasons)
 type TerminalExitStatus struct {
-	// ExitCode corresponds to the JSON schema field "exitCode".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The process exit code (may be null if terminated by signal).
 	ExitCode *int `json:"exitCode,omitempty" yaml:"exitCode,omitempty"`
 
-	// Signal corresponds to the JSON schema field "signal".
+	// The signal that terminated the process (may be null if exited normally).
 	Signal *string `json:"signal,omitempty" yaml:"signal,omitempty"`
 }
 
+// Request to get the current output and status of a terminal.
 type TerminalOutputRequest struct {
-	// SessionId corresponds to the JSON schema field "sessionId".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The session ID for this request.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 
-	// TerminalId corresponds to the JSON schema field "terminalId".
+	// The ID of the terminal to get output from.
 	TerminalId string `json:"terminalId" yaml:"terminalId"`
 }
 
+// Response containing the terminal output and exit status.
 type TerminalOutputResponse struct {
-	// ExitStatus corresponds to the JSON schema field "exitStatus".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// Exit status if the command has completed.
 	ExitStatus *TerminalOutputResponseExitStatus `json:"exitStatus,omitempty" yaml:"exitStatus,omitempty"`
 
-	// Output corresponds to the JSON schema field "output".
+	// The terminal output captured so far.
 	Output string `json:"output" yaml:"output"`
 
-	// Truncated corresponds to the JSON schema field "truncated".
+	// Whether the output was truncated due to byte limits.
 	Truncated bool `json:"truncated" yaml:"truncated"`
 }
 
+// Exit status of a terminal command.
 type TerminalOutputResponseExitStatus struct {
-	// ExitCode corresponds to the JSON schema field "exitCode".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The process exit code (may be null if terminated by signal).
 	ExitCode *int `json:"exitCode,omitempty" yaml:"exitCode,omitempty"`
 
-	// Signal corresponds to the JSON schema field "signal".
+	// The signal that terminated the process (may be null if exited normally).
 	Signal *string `json:"signal,omitempty" yaml:"signal,omitempty"`
 }
 
-// Text provided to or from an LLM.
-type TextContent struct {
-	// Annotations corresponds to the JSON schema field "annotations".
-	Annotations *TextContentAnnotations `json:"annotations,omitempty" yaml:"annotations,omitempty"`
+type NewSessionResponseModes_0 = SessionModeState
+type LoadSessionResponseModes_0 = SessionModeState
 
-	// Text corresponds to the JSON schema field "text".
-	Text string `json:"text" yaml:"text"`
-}
-
-type ImageContentAnnotations_0 = Annotations
+// Unique identifier for a tool call within a session.
+type ToolCallId string
 
 // A file location being accessed or modified by a tool.
 //
@@ -727,6 +1317,9 @@ type ImageContentAnnotations_0 = Annotations
 // See protocol docs: [Following the
 // Agent](https://agentclientprotocol.com/protocol/tool-calls#following-the-agent)
 type ToolCallLocation struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// Optional line number within the file.
 	Line *int `json:"line,omitempty" yaml:"line,omitempty"`
 
@@ -734,14 +1327,17 @@ type ToolCallLocation struct {
 	Path string `json:"path" yaml:"path"`
 }
 
-type ToolCallUpdateContentElem interface{}
-
-type AudioContentAnnotations_0 = Annotations
-type EmbeddedResourceAnnotations_0 = Annotations
+type LoadSessionResponseModels_0 = SessionModelState
+type InitializeResponseAgentInfo_0 = Implementation
 type TerminalOutputResponseExitStatus_0 = TerminalExitStatus
+type InitializeRequestClientInfo_0 = Implementation
+type NewSessionResponseModels_0 = SessionModelState
 
 // Text-based resource contents.
 type TextResourceContents struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// MimeType corresponds to the JSON schema field "mimeType".
 	MimeType *string `json:"mimeType,omitempty" yaml:"mimeType,omitempty"`
 
@@ -752,93 +1348,6 @@ type TextResourceContents struct {
 	Uri string `json:"uri" yaml:"uri"`
 }
 
-type ResourceLinkAnnotations_0 = Annotations
-type TextContentAnnotations_0 = Annotations
-
-// Unique identifier for a tool call within a session.
-type ToolCallId string
-
-// Optional annotations for the client. The client can use annotations to inform
-// how objects are used or displayed
-type TextContentAnnotations struct {
-	// Audience corresponds to the JSON schema field "audience".
-	Audience []Role `json:"audience,omitempty" yaml:"audience,omitempty"`
-
-	// LastModified corresponds to the JSON schema field "lastModified".
-	LastModified *string `json:"lastModified,omitempty" yaml:"lastModified,omitempty"`
-
-	// Priority corresponds to the JSON schema field "priority".
-	Priority *float64 `json:"priority,omitempty" yaml:"priority,omitempty"`
-}
-
-// An update to an existing tool call.
-//
-// Used to report progress and results as tools execute. All fields except
-// the tool call ID are optional - only changed fields need to be included.
-//
-// See protocol docs:
-// [Updating](https://agentclientprotocol.com/protocol/tool-calls#updating)
-type ToolCallUpdate struct {
-	// Replace the content collection.
-	Content []ToolCallUpdateContentElem `json:"content,omitempty" yaml:"content,omitempty"`
-
-	// Update the tool kind.
-	Kind interface{} `json:"kind,omitempty" yaml:"kind,omitempty"`
-
-	// Replace the locations collection.
-	Locations []ToolCallLocation `json:"locations,omitempty" yaml:"locations,omitempty"`
-
-	// Update the raw input.
-	RawInput interface{} `json:"rawInput,omitempty" yaml:"rawInput,omitempty"`
-
-	// Update the raw output.
-	RawOutput interface{} `json:"rawOutput,omitempty" yaml:"rawOutput,omitempty"`
-
-	// Update the execution status.
-	Status interface{} `json:"status,omitempty" yaml:"status,omitempty"`
-
-	// Update the human-readable title.
-	Title *string `json:"title,omitempty" yaml:"title,omitempty"`
-
-	// The ID of the tool call being updated.
-	ToolCallId ToolCallId `json:"toolCallId" yaml:"toolCallId"`
-}
-
-type ToolCallContentElem interface{}
-
-// The category of tool being invoked.
-// Helps clients choose appropriate icons and UI treatment.
-type ToolCallKind interface{}
-
-// Current execution status of the tool call.
-type ToolCall struct {
-	// Content produced by the tool call.
-	Content []ToolCallContentElem `json:"content,omitempty" yaml:"content,omitempty"`
-
-	// The category of tool being invoked.
-	// Helps clients choose appropriate icons and UI treatment.
-	Kind ToolCallKind `json:"kind,omitempty" yaml:"kind,omitempty"`
-
-	// File locations affected by this tool call.
-	// Enables "follow-along" features in clients.
-	Locations []ToolCallLocation `json:"locations,omitempty" yaml:"locations,omitempty"`
-
-	// Raw input parameters sent to the tool.
-	RawInput interface{} `json:"rawInput,omitempty" yaml:"rawInput,omitempty"`
-
-	// Raw output returned by the tool.
-	RawOutput interface{} `json:"rawOutput,omitempty" yaml:"rawOutput,omitempty"`
-
-	// Current execution status of the tool call.
-	Status ToolCallStatus `json:"status,omitempty" yaml:"status,omitempty"`
-
-	// Human-readable title describing what the tool is doing.
-	Title string `json:"title" yaml:"title"`
-
-	// Unique identifier for this tool call within the session.
-	ToolCallId ToolCallId `json:"toolCallId" yaml:"toolCallId"`
-}
-
 // Content produced by a tool call.
 //
 // Tool calls can produce different types of content including
@@ -847,18 +1356,25 @@ type ToolCall struct {
 // See protocol docs:
 // [Content](https://agentclientprotocol.com/protocol/tool-calls#content)
 type WaitForTerminalExitRequest struct {
-	// SessionId corresponds to the JSON schema field "sessionId".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The session ID for this request.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
 
-	// TerminalId corresponds to the JSON schema field "terminalId".
+	// The ID of the terminal to wait for.
 	TerminalId string `json:"terminalId" yaml:"terminalId"`
 }
 
+// Response containing the exit status of a terminal command.
 type WaitForTerminalExitResponse struct {
-	// ExitCode corresponds to the JSON schema field "exitCode".
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
+	// The process exit code (may be null if terminated by signal).
 	ExitCode *int `json:"exitCode,omitempty" yaml:"exitCode,omitempty"`
 
-	// Signal corresponds to the JSON schema field "signal".
+	// The signal that terminated the process (may be null if exited normally).
 	Signal *string `json:"signal,omitempty" yaml:"signal,omitempty"`
 }
 
@@ -866,6 +1382,9 @@ type WaitForTerminalExitResponse struct {
 //
 // Only available if the client supports the `fs.writeTextFile` capability.
 type WriteTextFileRequest struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
+
 	// The text content to write to the file.
 	Content string `json:"content" yaml:"content"`
 
@@ -874,4 +1393,10 @@ type WriteTextFileRequest struct {
 
 	// The session ID for this request.
 	SessionId SessionId `json:"sessionId" yaml:"sessionId"`
+}
+
+// Response to `fs/write_text_file`
+type WriteTextFileResponse struct {
+	// Extension point for implementations
+	Meta interface{} `json:"_meta,omitempty" yaml:"_meta,omitempty"`
 }

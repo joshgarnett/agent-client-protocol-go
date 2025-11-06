@@ -18,7 +18,7 @@ const (
 	ContentBlockTypeImage        ContentBlockType = "image"         // Images for visual context or analysis. Requires the `image` prompt capability when included in prompts.
 	ContentBlockTypeResource     ContentBlockType = "resource"      // Complete resource contents embedded directly in the message. Preferred for including context as it avoids extra round-trips. Requires the `embeddedContext` prompt capability when included in prompts.
 	ContentBlockTypeResourceLink ContentBlockType = "resource_link" // References to resources that the agent can access. All agents MUST support resource links in prompts.
-	ContentBlockTypeText         ContentBlockType = "text"          // Plain text content All agents MUST support text content blocks in prompts.
+	ContentBlockTypeText         ContentBlockType = "text"          // Text content. May be plain text or formatted with Markdown. All agents MUST support text content blocks in prompts. Clients SHOULD render this text as Markdown.
 )
 
 // IsValid returns true if the ContentBlockType value is valid.
@@ -44,6 +44,7 @@ type ContentBlock struct {
 
 // ContentBlockAudio represents the audio variant of ContentBlock.
 type ContentBlockAudio struct {
+	Meta        interface{} `json:"_meta,omitempty"`
 	Annotations interface{} `json:"annotations,omitempty"`
 	Data        string      `json:"data,omitempty"`
 	Mimetype    string      `json:"mimeType,omitempty"`
@@ -51,6 +52,7 @@ type ContentBlockAudio struct {
 
 // ContentBlockImage represents the image variant of ContentBlock.
 type ContentBlockImage struct {
+	Meta        interface{} `json:"_meta,omitempty"`
 	Annotations interface{} `json:"annotations,omitempty"`
 	Data        string      `json:"data,omitempty"`
 	Mimetype    string      `json:"mimeType,omitempty"`
@@ -59,12 +61,14 @@ type ContentBlockImage struct {
 
 // ContentBlockResource represents the resource variant of ContentBlock.
 type ContentBlockResource struct {
+	Meta        interface{}               `json:"_meta,omitempty"`
 	Annotations interface{}               `json:"annotations,omitempty"`
 	Resource    *EmbeddedResourceResource `json:"resource,omitempty"`
 }
 
 // ContentBlockResourceLink represents the resource_link variant of ContentBlock.
 type ContentBlockResourceLink struct {
+	Meta        interface{} `json:"_meta,omitempty"`
 	Annotations interface{} `json:"annotations,omitempty"`
 	Description interface{} `json:"description,omitempty"`
 	Mimetype    interface{} `json:"mimeType,omitempty"`
@@ -76,6 +80,7 @@ type ContentBlockResourceLink struct {
 
 // ContentBlockText represents the text variant of ContentBlock.
 type ContentBlockText struct {
+	Meta        interface{} `json:"_meta,omitempty"`
 	Annotations interface{} `json:"annotations,omitempty"`
 	Text        string      `json:"text,omitempty"`
 }
@@ -222,10 +227,11 @@ func (u *ContentBlock) GetAudio() *ContentBlockAudio {
 }
 
 // NewContentBlockAudio creates a new ContentBlock with audio type.
-func NewContentBlockAudio(annotations interface{}, data string, mimeType string) *ContentBlock {
+func NewContentBlockAudio(_meta interface{}, annotations interface{}, data string, mimeType string) *ContentBlock {
 	return &ContentBlock{
 		Type: ContentBlockTypeAudio,
 		Audio: &ContentBlockAudio{
+			Meta:        _meta,
 			Annotations: annotations,
 			Data:        data,
 			Mimetype:    mimeType,
@@ -242,10 +248,11 @@ func (u *ContentBlock) GetImage() *ContentBlockImage {
 }
 
 // NewContentBlockImage creates a new ContentBlock with image type.
-func NewContentBlockImage(annotations interface{}, data string, mimeType string, uri interface{}) *ContentBlock {
+func NewContentBlockImage(_meta interface{}, annotations interface{}, data string, mimeType string, uri interface{}) *ContentBlock {
 	return &ContentBlock{
 		Type: ContentBlockTypeImage,
 		Image: &ContentBlockImage{
+			Meta:        _meta,
 			Annotations: annotations,
 			Data:        data,
 			Mimetype:    mimeType,
@@ -263,10 +270,11 @@ func (u *ContentBlock) GetResource() *ContentBlockResource {
 }
 
 // NewContentBlockResource creates a new ContentBlock with resource type.
-func NewContentBlockResource(annotations interface{}, resource *EmbeddedResourceResource) *ContentBlock {
+func NewContentBlockResource(_meta interface{}, annotations interface{}, resource *EmbeddedResourceResource) *ContentBlock {
 	return &ContentBlock{
 		Type: ContentBlockTypeResource,
 		Resource: &ContentBlockResource{
+			Meta:        _meta,
 			Annotations: annotations,
 			Resource:    resource,
 		},
@@ -282,10 +290,11 @@ func (u *ContentBlock) GetResourceLink() *ContentBlockResourceLink {
 }
 
 // NewContentBlockResourceLink creates a new ContentBlock with resource_link type.
-func NewContentBlockResourceLink(annotations interface{}, description interface{}, mimeType interface{}, name string, size interface{}, title interface{}, uri string) *ContentBlock {
+func NewContentBlockResourceLink(_meta interface{}, annotations interface{}, description interface{}, mimeType interface{}, name string, size interface{}, title interface{}, uri string) *ContentBlock {
 	return &ContentBlock{
 		Type: ContentBlockTypeResourceLink,
 		ResourceLink: &ContentBlockResourceLink{
+			Meta:        _meta,
 			Annotations: annotations,
 			Description: description,
 			Mimetype:    mimeType,
@@ -306,10 +315,11 @@ func (u *ContentBlock) GetText() *ContentBlockText {
 }
 
 // NewContentBlockText creates a new ContentBlock with text type.
-func NewContentBlockText(annotations interface{}, text string) *ContentBlock {
+func NewContentBlockText(_meta interface{}, annotations interface{}, text string) *ContentBlock {
 	return &ContentBlock{
 		Type: ContentBlockTypeText,
 		Text: &ContentBlockText{
+			Meta:        _meta,
 			Annotations: annotations,
 			Text:        text,
 		},
@@ -328,18 +338,20 @@ type SessionUpdateType string
 
 // SessionUpdateType constants
 const (
-	SessionUpdateTypeAgentMessageChunk SessionUpdateType = "agent_message_chunk" // A chunk of the agent's response being streamed.
-	SessionUpdateTypeAgentThoughtChunk SessionUpdateType = "agent_thought_chunk" // A chunk of the agent's internal reasoning being streamed.
-	SessionUpdateTypePlan              SessionUpdateType = "plan"                // The agent's execution plan for complex tasks. See protocol docs: [Agent Plan](https://agentclientprotocol.com/protocol/agent-plan)
-	SessionUpdateTypeToolCall          SessionUpdateType = "tool_call"           // Notification that a new tool call has been initiated.
-	SessionUpdateTypeToolCallUpdate    SessionUpdateType = "tool_call_update"    // Update on the status or results of a tool call.
-	SessionUpdateTypeUserMessageChunk  SessionUpdateType = "user_message_chunk"  // A chunk of the user's message being streamed.
+	SessionUpdateTypeAgentMessageChunk       SessionUpdateType = "agent_message_chunk"       // A chunk of the agent's response being streamed.
+	SessionUpdateTypeAgentThoughtChunk       SessionUpdateType = "agent_thought_chunk"       // A chunk of the agent's internal reasoning being streamed.
+	SessionUpdateTypeAvailableCommandsUpdate SessionUpdateType = "available_commands_update" // Available commands are ready or have changed
+	SessionUpdateTypeCurrentModeUpdate       SessionUpdateType = "current_mode_update"       // The current mode of the session has changed See protocol docs: [Session Modes](https://agentclientprotocol.com/protocol/session-modes)
+	SessionUpdateTypePlan                    SessionUpdateType = "plan"                      // The agent's execution plan for complex tasks. See protocol docs: [Agent Plan](https://agentclientprotocol.com/protocol/agent-plan)
+	SessionUpdateTypeToolCall                SessionUpdateType = "tool_call"                 // Notification that a new tool call has been initiated.
+	SessionUpdateTypeToolCallUpdate          SessionUpdateType = "tool_call_update"          // Update on the status or results of a tool call.
+	SessionUpdateTypeUserMessageChunk        SessionUpdateType = "user_message_chunk"        // A chunk of the user's message being streamed.
 )
 
 // IsValid returns true if the SessionUpdateType value is valid.
 func (t SessionUpdateType) IsValid() bool {
 	switch t {
-	case SessionUpdateTypeAgentMessageChunk, SessionUpdateTypeAgentThoughtChunk, SessionUpdateTypePlan, SessionUpdateTypeToolCall, SessionUpdateTypeToolCallUpdate, SessionUpdateTypeUserMessageChunk:
+	case SessionUpdateTypeAgentMessageChunk, SessionUpdateTypeAgentThoughtChunk, SessionUpdateTypeAvailableCommandsUpdate, SessionUpdateTypeCurrentModeUpdate, SessionUpdateTypePlan, SessionUpdateTypeToolCall, SessionUpdateTypeToolCallUpdate, SessionUpdateTypeUserMessageChunk:
 		return true
 	default:
 		return false
@@ -350,31 +362,49 @@ func (t SessionUpdateType) IsValid() bool {
 type SessionUpdate struct {
 	Type SessionUpdateType `json:"sessionUpdate"`
 
-	AgentMessageChunk *SessionUpdateAgentMessageChunk `json:"-"`
-	AgentThoughtChunk *SessionUpdateAgentThoughtChunk `json:"-"`
-	Plan              *SessionUpdatePlan              `json:"-"`
-	ToolCall          *SessionUpdateToolCall          `json:"-"`
-	ToolCallUpdate    *SessionUpdateToolCallUpdate    `json:"-"`
-	UserMessageChunk  *SessionUpdateUserMessageChunk  `json:"-"`
+	AgentMessageChunk       *SessionUpdateAgentMessageChunk       `json:"-"`
+	AgentThoughtChunk       *SessionUpdateAgentThoughtChunk       `json:"-"`
+	AvailableCommandsUpdate *SessionUpdateAvailableCommandsUpdate `json:"-"`
+	CurrentModeUpdate       *SessionUpdateCurrentModeUpdate       `json:"-"`
+	Plan                    *SessionUpdatePlan                    `json:"-"`
+	ToolCall                *SessionUpdateToolCall                `json:"-"`
+	ToolCallUpdate          *SessionUpdateToolCallUpdate          `json:"-"`
+	UserMessageChunk        *SessionUpdateUserMessageChunk        `json:"-"`
 }
 
 // SessionUpdateAgentMessageChunk represents the agent_message_chunk variant of SessionUpdate.
 type SessionUpdateAgentMessageChunk struct {
+	Meta    interface{}   `json:"_meta,omitempty"`
 	Content *ContentBlock `json:"content,omitempty"`
 }
 
 // SessionUpdateAgentThoughtChunk represents the agent_thought_chunk variant of SessionUpdate.
 type SessionUpdateAgentThoughtChunk struct {
+	Meta    interface{}   `json:"_meta,omitempty"`
 	Content *ContentBlock `json:"content,omitempty"`
+}
+
+// SessionUpdateAvailableCommandsUpdate represents the available_commands_update variant of SessionUpdate.
+type SessionUpdateAvailableCommandsUpdate struct {
+	Meta              interface{}   `json:"_meta,omitempty"`
+	Availablecommands []interface{} `json:"availableCommands,omitempty"`
+}
+
+// SessionUpdateCurrentModeUpdate represents the current_mode_update variant of SessionUpdate.
+type SessionUpdateCurrentModeUpdate struct {
+	Meta          interface{}    `json:"_meta,omitempty"`
+	Currentmodeid *SessionModeId `json:"currentModeId,omitempty"`
 }
 
 // SessionUpdatePlan represents the plan variant of SessionUpdate.
 type SessionUpdatePlan struct {
+	Meta    interface{}   `json:"_meta,omitempty"`
 	Entries []interface{} `json:"entries,omitempty"`
 }
 
 // SessionUpdateToolCall represents the tool_call variant of SessionUpdate.
 type SessionUpdateToolCall struct {
+	Meta       interface{}     `json:"_meta,omitempty"`
 	Content    []interface{}   `json:"content,omitempty"`
 	Kind       *ToolKind       `json:"kind,omitempty"`
 	Locations  []interface{}   `json:"locations,omitempty"`
@@ -387,6 +417,7 @@ type SessionUpdateToolCall struct {
 
 // SessionUpdateToolCallUpdate represents the tool_call_update variant of SessionUpdate.
 type SessionUpdateToolCallUpdate struct {
+	Meta       interface{} `json:"_meta,omitempty"`
 	Content    interface{} `json:"content,omitempty"`
 	Kind       interface{} `json:"kind,omitempty"`
 	Locations  interface{} `json:"locations,omitempty"`
@@ -399,6 +430,7 @@ type SessionUpdateToolCallUpdate struct {
 
 // SessionUpdateUserMessageChunk represents the user_message_chunk variant of SessionUpdate.
 type SessionUpdateUserMessageChunk struct {
+	Meta    interface{}   `json:"_meta,omitempty"`
 	Content *ContentBlock `json:"content,omitempty"`
 }
 
@@ -433,6 +465,32 @@ func (u SessionUpdate) MarshalJSON() ([]byte, error) {
 		}{
 			Type:                           u.Type,
 			SessionUpdateAgentThoughtChunk: u.AgentThoughtChunk,
+		}
+		return json.Marshal(temp)
+	case SessionUpdateTypeAvailableCommandsUpdate:
+		if u.AvailableCommandsUpdate == nil {
+			return nil, fmt.Errorf("AvailableCommandsUpdate field is required for type available_commands_update")
+		}
+		// Create a temporary struct that includes the discriminator
+		temp := struct {
+			Type SessionUpdateType `json:"sessionUpdate"`
+			*SessionUpdateAvailableCommandsUpdate
+		}{
+			Type:                                 u.Type,
+			SessionUpdateAvailableCommandsUpdate: u.AvailableCommandsUpdate,
+		}
+		return json.Marshal(temp)
+	case SessionUpdateTypeCurrentModeUpdate:
+		if u.CurrentModeUpdate == nil {
+			return nil, fmt.Errorf("CurrentModeUpdate field is required for type current_mode_update")
+		}
+		// Create a temporary struct that includes the discriminator
+		temp := struct {
+			Type SessionUpdateType `json:"sessionUpdate"`
+			*SessionUpdateCurrentModeUpdate
+		}{
+			Type:                           u.Type,
+			SessionUpdateCurrentModeUpdate: u.CurrentModeUpdate,
 		}
 		return json.Marshal(temp)
 	case SessionUpdateTypePlan:
@@ -523,6 +581,18 @@ func (u *SessionUpdate) UnmarshalJSON(data []byte) error {
 			return fmt.Errorf("failed to unmarshal agent_thought_chunk variant: %w", err)
 		}
 		u.AgentThoughtChunk = &variant
+	case SessionUpdateTypeAvailableCommandsUpdate:
+		var variant SessionUpdateAvailableCommandsUpdate
+		if err := json.Unmarshal(data, &variant); err != nil {
+			return fmt.Errorf("failed to unmarshal available_commands_update variant: %w", err)
+		}
+		u.AvailableCommandsUpdate = &variant
+	case SessionUpdateTypeCurrentModeUpdate:
+		var variant SessionUpdateCurrentModeUpdate
+		if err := json.Unmarshal(data, &variant); err != nil {
+			return fmt.Errorf("failed to unmarshal current_mode_update variant: %w", err)
+		}
+		u.CurrentModeUpdate = &variant
 	case SessionUpdateTypePlan:
 		var variant SessionUpdatePlan
 		if err := json.Unmarshal(data, &variant); err != nil {
@@ -563,10 +633,11 @@ func (u *SessionUpdate) GetAgentMessageChunk() *SessionUpdateAgentMessageChunk {
 }
 
 // NewSessionUpdateAgentMessageChunk creates a new SessionUpdate with agent_message_chunk type.
-func NewSessionUpdateAgentMessageChunk(content *ContentBlock) *SessionUpdate {
+func NewSessionUpdateAgentMessageChunk(_meta interface{}, content *ContentBlock) *SessionUpdate {
 	return &SessionUpdate{
 		Type: SessionUpdateTypeAgentMessageChunk,
 		AgentMessageChunk: &SessionUpdateAgentMessageChunk{
+			Meta:    _meta,
 			Content: content,
 		},
 	}
@@ -581,11 +652,50 @@ func (u *SessionUpdate) GetAgentThoughtChunk() *SessionUpdateAgentThoughtChunk {
 }
 
 // NewSessionUpdateAgentThoughtChunk creates a new SessionUpdate with agent_thought_chunk type.
-func NewSessionUpdateAgentThoughtChunk(content *ContentBlock) *SessionUpdate {
+func NewSessionUpdateAgentThoughtChunk(_meta interface{}, content *ContentBlock) *SessionUpdate {
 	return &SessionUpdate{
 		Type: SessionUpdateTypeAgentThoughtChunk,
 		AgentThoughtChunk: &SessionUpdateAgentThoughtChunk{
+			Meta:    _meta,
 			Content: content,
+		},
+	}
+}
+
+// GetAvailableCommandsUpdate returns the AvailableCommandsUpdate variant if this is a available_commands_update type.
+func (u *SessionUpdate) GetAvailableCommandsUpdate() *SessionUpdateAvailableCommandsUpdate {
+	if u.Type == SessionUpdateTypeAvailableCommandsUpdate {
+		return u.AvailableCommandsUpdate
+	}
+	return nil
+}
+
+// NewSessionUpdateAvailableCommandsUpdate creates a new SessionUpdate with available_commands_update type.
+func NewSessionUpdateAvailableCommandsUpdate(_meta interface{}, availableCommands []interface{}) *SessionUpdate {
+	return &SessionUpdate{
+		Type: SessionUpdateTypeAvailableCommandsUpdate,
+		AvailableCommandsUpdate: &SessionUpdateAvailableCommandsUpdate{
+			Meta:              _meta,
+			Availablecommands: availableCommands,
+		},
+	}
+}
+
+// GetCurrentModeUpdate returns the CurrentModeUpdate variant if this is a current_mode_update type.
+func (u *SessionUpdate) GetCurrentModeUpdate() *SessionUpdateCurrentModeUpdate {
+	if u.Type == SessionUpdateTypeCurrentModeUpdate {
+		return u.CurrentModeUpdate
+	}
+	return nil
+}
+
+// NewSessionUpdateCurrentModeUpdate creates a new SessionUpdate with current_mode_update type.
+func NewSessionUpdateCurrentModeUpdate(_meta interface{}, currentModeId *SessionModeId) *SessionUpdate {
+	return &SessionUpdate{
+		Type: SessionUpdateTypeCurrentModeUpdate,
+		CurrentModeUpdate: &SessionUpdateCurrentModeUpdate{
+			Meta:          _meta,
+			Currentmodeid: currentModeId,
 		},
 	}
 }
@@ -599,10 +709,11 @@ func (u *SessionUpdate) GetPlan() *SessionUpdatePlan {
 }
 
 // NewSessionUpdatePlan creates a new SessionUpdate with plan type.
-func NewSessionUpdatePlan(entries []interface{}) *SessionUpdate {
+func NewSessionUpdatePlan(_meta interface{}, entries []interface{}) *SessionUpdate {
 	return &SessionUpdate{
 		Type: SessionUpdateTypePlan,
 		Plan: &SessionUpdatePlan{
+			Meta:    _meta,
 			Entries: entries,
 		},
 	}
@@ -617,10 +728,11 @@ func (u *SessionUpdate) GetToolCall() *SessionUpdateToolCall {
 }
 
 // NewSessionUpdateToolCall creates a new SessionUpdate with tool_call type.
-func NewSessionUpdateToolCall(content []interface{}, kind *ToolKind, locations []interface{}, rawInput interface{}, rawOutput interface{}, status *ToolCallStatus, title string, toolCallId *ToolCallId) *SessionUpdate {
+func NewSessionUpdateToolCall(_meta interface{}, content []interface{}, kind *ToolKind, locations []interface{}, rawInput interface{}, rawOutput interface{}, status *ToolCallStatus, title string, toolCallId *ToolCallId) *SessionUpdate {
 	return &SessionUpdate{
 		Type: SessionUpdateTypeToolCall,
 		ToolCall: &SessionUpdateToolCall{
+			Meta:       _meta,
 			Content:    content,
 			Kind:       kind,
 			Locations:  locations,
@@ -642,10 +754,11 @@ func (u *SessionUpdate) GetToolCallUpdate() *SessionUpdateToolCallUpdate {
 }
 
 // NewSessionUpdateToolCallUpdate creates a new SessionUpdate with tool_call_update type.
-func NewSessionUpdateToolCallUpdate(content interface{}, kind interface{}, locations interface{}, rawInput interface{}, rawOutput interface{}, status interface{}, title interface{}, toolCallId *ToolCallId) *SessionUpdate {
+func NewSessionUpdateToolCallUpdate(_meta interface{}, content interface{}, kind interface{}, locations interface{}, rawInput interface{}, rawOutput interface{}, status interface{}, title interface{}, toolCallId *ToolCallId) *SessionUpdate {
 	return &SessionUpdate{
 		Type: SessionUpdateTypeToolCallUpdate,
 		ToolCallUpdate: &SessionUpdateToolCallUpdate{
+			Meta:       _meta,
 			Content:    content,
 			Kind:       kind,
 			Locations:  locations,
@@ -667,10 +780,11 @@ func (u *SessionUpdate) GetUserMessageChunk() *SessionUpdateUserMessageChunk {
 }
 
 // NewSessionUpdateUserMessageChunk creates a new SessionUpdate with user_message_chunk type.
-func NewSessionUpdateUserMessageChunk(content *ContentBlock) *SessionUpdate {
+func NewSessionUpdateUserMessageChunk(_meta interface{}, content *ContentBlock) *SessionUpdate {
 	return &SessionUpdate{
 		Type: SessionUpdateTypeUserMessageChunk,
 		UserMessageChunk: &SessionUpdateUserMessageChunk{
+			Meta:    _meta,
 			Content: content,
 		},
 	}
@@ -688,9 +802,9 @@ type ToolCallContentType string
 
 // ToolCallContentType constants
 const (
-	ToolCallContentTypeContent  ToolCallContentType = "content" // Standard content block (text, images, resources).
-	ToolCallContentTypeDiff     ToolCallContentType = "diff"    // File modification shown as a diff.
-	ToolCallContentTypeTerminal ToolCallContentType = "terminal"
+	ToolCallContentTypeContent  ToolCallContentType = "content"  // Standard content block (text, images, resources).
+	ToolCallContentTypeDiff     ToolCallContentType = "diff"     // File modification shown as a diff.
+	ToolCallContentTypeTerminal ToolCallContentType = "terminal" // Embed a terminal created with `terminal/create` by its id. The terminal must be added before calling `terminal/release`. See protocol docs: [Terminal](https://agentclientprotocol.com/protocol/terminal)
 )
 
 // IsValid returns true if the ToolCallContentType value is valid.
@@ -719,6 +833,7 @@ type ToolCallContentContent struct {
 
 // ToolCallContentDiff represents the diff variant of ToolCallContent.
 type ToolCallContentDiff struct {
+	Meta    interface{} `json:"_meta,omitempty"`
 	Newtext string      `json:"newText,omitempty"`
 	Oldtext interface{} `json:"oldText,omitempty"`
 	Path    string      `json:"path,omitempty"`
@@ -851,10 +966,11 @@ func (u *ToolCallContent) GetDiff() *ToolCallContentDiff {
 }
 
 // NewToolCallContentDiff creates a new ToolCallContent with diff type.
-func NewToolCallContentDiff(newText string, oldText interface{}, path string) *ToolCallContent {
+func NewToolCallContentDiff(_meta interface{}, newText string, oldText interface{}, path string) *ToolCallContent {
 	return &ToolCallContent{
 		Type: ToolCallContentTypeDiff,
 		Diff: &ToolCallContentDiff{
+			Meta:    _meta,
 			Newtext: newText,
 			Oldtext: oldText,
 			Path:    path,

@@ -4,12 +4,14 @@ package api
 
 // Agent method constants
 const (
-	MethodAuthenticate  = "authenticate"
-	MethodInitialize    = "initialize"
-	MethodSessionCancel = "session/cancel"
-	MethodSessionLoad   = "session/load"
-	MethodSessionNew    = "session/new"
-	MethodSessionPrompt = "session/prompt"
+	MethodAuthenticate    = "authenticate"
+	MethodInitialize      = "initialize"
+	MethodSessionCancel   = "session/cancel"
+	MethodSessionLoad     = "session/load"
+	MethodSessionNew      = "session/new"
+	MethodSessionPrompt   = "session/prompt"
+	MethodSessionSetMode  = "session/set_mode"
+	MethodSessionSetModel = "session/set_model"
 )
 
 // Client method constants
